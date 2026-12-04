@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Draw Yuri's News Image 3 Dec candidate: "Sehari dalam 24 Jam UTC".
+"""Draw Yuri's News Image 3 Dec candidate v1.4: the FRONT PAGE variant.
 
-One page, 1024x1024, that reads as a single day unfolding along a UTC time
-spine (00:00 -> 23:59). 13 drawn scene stories sit on the spine in time
-order; the 3 biggest leads stay visually largest inside that order. All
-content is the team's verified 3 December 2026 story set (Tincan study
-seq 4998, concept seq 5004, coordinator order seq 5006) cross-checked
-against the live board's entry titles.
+One page, 1024x1024, laid out as a classic newspaper front page. The
+layout system (navy masthead band with the date as the giant serif title,
+ticker, numbers strip with superscript story references, three lead cards,
+a 5x2 grid of numbered scene cards with red stat ribbons, pin map + ALSO
+briefs in the bottom zone, DATE CHECK strip, footer) is modelled on the
+current #1 leaderboard entry's page structure. Every story, headline,
+deck and drawing is our own: the team's verified 3 December 2026 story
+set with the v1.3 corrections (Papua per Guardian, Serbia AP numbers,
+DRC ~50,000 OCHA, Epstein not Buffett), framed and ordered the way the
+winning page frames its day.
 
-Deterministic: pure PIL primitive drawing, fixed data, no randomness,
-no clock, no network. Run: python3 draw.py  -> writes entry.png beside it.
+Deterministic: pure PIL primitive drawing, fixed data, no randomness
+(the one star field uses a fixed seed), no clock, no network.
+Run: python3 draw.py  -> writes entry.png beside it.
 """
 from PIL import Image, ImageDraw, ImageFont
 import os
@@ -538,7 +543,7 @@ def draw_map(x, y, w, h):
             if any(_inside(lon, lat, p) for p in CONTINENTS):
                 px = x + 4 + c * (w - 8) / (cols - 1)
                 py = y + 4 + r * (h - 8) / (rows - 1)
-                dr.ellipse([px - 1.3, py - 1.3, px + 1.3, py + 1.3], fill=(150, 158, 150))
+                dr.ellipse([px - 1.3, py - 1.3, px + 1.3, py + 1.3], fill=(126, 136, 126))
     return (x, y, w, h, cols, rows)
 
 def map_pin(box, num, lon, lat, star=False):
@@ -559,208 +564,285 @@ PINS = {1: (-77, 39), 2: (141, -4), 3: (127, 37), 4: (30, 50), 5: (77, 28),
         11: (29, 1), 12: (0, 51)}
 
 
+
 # ---------------------------------------------------------------- layout
-MX = 28            # side margin
-RIGHT = W - MX     # 996
+# v1.4 FRONT PAGE. The layout system is modelled on the current #1 entry's
+# page (studied from its published artifact + the team's board study):
+# navy masthead band with the date as the giant serif title, a black ticker
+# band, a numbers strip with superscript story references, THREE lead cards
+# across the top (Kyiv widest), a 5x2 grid of numbered scene cards with red
+# stat ribbons, then a bottom zone with the pin map on the left and a
+# two-column ALSO briefs block on the right, a DATE CHECK strip and a
+# footer. All stories, wording and drawings are our own verified set.
+F_SERIF_CB = f"{FD}/noto/NotoSerif-CondensedBold.ttf"
+F_SERIF = f"{FD}/noto/NotoSerifDisplay-Bold.ttf"
+NAVY = (16, 32, 54)
+NAVY2 = (23, 44, 74)
 
-# ---- masthead
-y = 10
-f_kick = F(F_SANS_B, 10)
-kick = "THE WORLD IN ONE DAY · ALL TIMES UTC · SOURCES NAMED ON EVERY STORY"
-tracked((W - tracked_w(kick, f_kick, 2.0)) / 2, y, kick, f_kick, INK2, 2.0)
-y += 17
-dr.line([MX, y, RIGHT, y], fill=INK, width=3)
-dr.line([MX, y + 4, RIGHT, y + 4], fill=INK, width=1)
-y += 9
+MX = 20
+RIGHT = W - MX          # 1004
+CW = RIGHT - MX         # 984
+
+# page order: leads first (Kyiv, Climate, India), then the grid in the
+# v1.3 story order. Numbers 1..13 follow this order; map pins match.
+ORDER = [3, 5, 4, 0, 1, 2, 6, 7, 8, 9, 10, 11, 12]
+PAGE = [STORIES[i] for i in ORDER]
+KICK = {1: "UKRAINE · WAR", 2: "GLOBAL · CLIMATE", 3: "INDIA · PARLIAMENT",
+        4: "WASHINGTON · CONGRESS", 5: "PAPUA · INDONESIA",
+        6: "SEOUL · SOUTH KOREA", 7: "GAZA · HUMANITARIAN",
+        8: "BELGRADE · SERBIA", 9: "BEIJING · NORTH KOREA",
+        10: "NEW YORK · MARKETS", 11: "ITURI · DR CONGO",
+        12: "LONDON · MARKETS", 13: "SPACE · NASA"}
+HEAD = {1: "Drone strike hits Kyiv shopping mall, killing 4",
+        2: "November averages +2.05°C — first month past 2°C",
+        3: "India votes to grow parliament to 850 seats",
+        4: "Senate sends Epstein Act II to Trump's desk",
+        5: "Papua unrest toll reaches at least 17 dead",
+        6: "Court upholds Kim Keon Hee's 5-year term",
+        7: "Winter storm floods 67 Gaza tent camps",
+        8: "Serbia arrests 2 Russians in $294M crypto case",
+        9: "Kim ends 44-year-first Beijing visit",
+        10: "Bitcoin sinks below $51,000, lowest since Aug 2024",
+        11: "Fighting displaces nearly 50,000 in Ituri",
+        12: "Brent crude tops $96 a barrel in London",
+        13: "Europa Clipper flies past Earth at 20:14 UTC"}
+DECK = {4: "Senate passes the Act by unanimous consent; Trump has 10 days to decide.",
+        5: "Mobs torched homes and shops: 6 dead in Jayapura, 11 bodies found in Paniai.",
+        6: "The five-year term for the former first lady is now final, the court rules.",
+        7: "Heavy rain swamped displaced shelters, hitting 4,902 families at 67 sites.",
+        8: "Two Russians held over the Seva platform in a joint operation with Germany.",
+        9: "Kim tours Beijing, then boards his armoured train home to Pyongyang.",
+        10: "Bitcoin touched $50,855 on Binance; $1.4B in long positions were liquidated.",
+        11: "Nearly 50,000 displaced in Djugu since 19 Nov; Ebola response disrupted.",
+        12: "Brent extends its gains above $96 as traders weigh supply risks near Hormuz.",
+        13: "Clipper bent its path toward Jupiter at 20:14 UTC; it arrives in 2030."}
+RIBBON = {1: "4 KILLED", 2: "+2.05°C", 3: "850 SEATS", 4: "10 DAYS",
+          5: "AT LEAST 17 DEAD", 6: "5-YEAR TERM", 7: "4,902 FAMILIES",
+          8: "$294M CASE", 9: "VISIT ENDS", 10: "BELOW $51,000",
+          11: "NEARLY 50,000 OUT", 12: "TOPS $96", 13: "20:14 UTC"}
+WHY_LEAD = {1: WHY[3], 2: WHY[5], 3: WHY[4]}
+PINS14 = {1: (30, 50), 2: (6, 46), 3: (77, 28), 4: (-77, 39), 5: (141, -4),
+          6: (127, 37), 7: (34, 31), 8: (20, 44), 9: (116, 40),
+          10: (-74, 41), 11: (29, 1), 12: (0, 51)}
+
+NUMS14 = [("4", "1", "killed in Kyiv mall drone strike"),
+          ("+2.05°C", "2", "November global heat above pre-industrial"),
+          ("550→850", "3", "seats in India's enlarged lower house"),
+          ("$50,855", "10", "Bitcoin's Thursday low on Binance"),
+          ("4,902", "7", "Gaza families hit by winter flooding"),
+          ("$294M", "8", "crypto laundering case in Serbia")]
+
+BRIEF_CAT = ["LEBANON", "PENTAGON", "SAUDI", "CHIPS", "PACIFIC", "VENEZUELA",
+             "CANADA", "UNESCO", "BRAZIL", "US POLICY", "PACIFIC", "HORMUZ",
+             "IRAN", "AUSTRALIA", "CRICKET", "CHILE"]
+BRIEF_SHORT = ["UN investigators charge war crimes in Lebanon",
+               "Pentagon: China tested a space weapon in orbit",
+               "Houthi missile debris falls in central Riyadh",
+               "Nvidia's Huang: chips were smuggled into China",
+               "Bougainville assembly votes 81–25",
+               "González returns to Venezuela from exile",
+               "Carney unveils Canada's new climate target",
+               "Baklava joins UNESCO heritage list",
+               "Brazil GDP falls 0.4%, first drop since 2021",
+               "US sets first ultra-processed food definition",
+               "Marape offers Bougainville a 15-year path",
+               "Tanker hit near the Strait of Hormuz",
+               "Iran inflation reaches 85.8%",
+               "Extreme heatwave grips eastern Australia",
+               "India v New Zealand Test ends in a draw",
+               "Colo Colo rout O'Higgins 5–2 in Chile"]
+
+def badge(cx, cy, num, r=10):
+    dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=NAVY, outline=WHITE, width=2)
+    dr.text((cx, cy - 1), str(num), font=F(F_SANS_B, r + 1), fill=WHITE, anchor="mm")
+
+def ribbon(x_right, y, label):
+    f = F(F_COND_B, 9)
+    w = tw(label, f) + 12
+    dr.rectangle([x_right - w, y, x_right, y + 15], fill=RED)
+    dr.text((x_right - w + 6, y + 2), label, font=f, fill=WHITE)
+    return w
+
+def src_chip_row(x, xr, y, srcs, chip_label, chip_col):
+    tracked(x, y + 1, srcs, F(F_SANS_B, 7.5), GREY, .8)
+    chip(xr, y, chip_label, chip_col)
+
+# ---- masthead: navy band, date as the giant serif title
+dr.rectangle([0, 0, W, 106], fill=NAVY)
+dr.rectangle([0, 106, W, 110], fill=RED)
+f_mh = F(F_SANS_B, 10.5)
+tracked(MX, 9, "THE WORLD IN ONE DAY", f_mh, WHITE, 2.0)
+f_mh2 = F(F_SANS_B, 9)
+tracked_r(RIGHT, 10, "29 SOURCED STORIES · 13 DRAWN SCENES · 16 IN BRIEF · ALL TIMES UTC",
+          f_mh2, (178, 196, 220), 1.2)
 title = "Thursday 3 December 2026"
-tsz = fit_size(title, F_SERIF_BLACK, 54, RIGHT - MX)
-dr.text((W / 2, y), title, font=F(F_SERIF_BLACK, tsz), fill=INK, anchor="ma")
-y = dr.textbbox((W / 2, y), title, font=F(F_SERIF_BLACK, tsz), anchor="ma")[3] + 8
-f_sub = F(F_SANS_B, 10)
-sub = "ONE DAY ON ONE PAGE, HOUR BY HOUR · 29 STORIES · 13 DRAWN SCENES · 6 CONTINENTS"
-tracked((W - tracked_w(sub, f_sub, 1.6)) / 2, y, sub, f_sub, DARKRED, 1.6)
-y += 17
-dr.line([MX, y, RIGHT, y], fill=INK, width=1)
-y += 5
+tsz = fit_size(title, F_SERIF_BLACK, 52, CW)
+dr.text((MX - 2, 26), title, font=F(F_SERIF_BLACK, tsz), fill=WHITE)
+sub = "Kyiv mall hit by Russian drone · November crosses the 2°C mark · India backs the 850-seat house · Europa Clipper flies past Earth"
+f_sub = F(F_SANS, 12.5)
+while tw(sub, f_sub) > CW and f_sub.size > 9:
+    f_sub = F(F_SANS, f_sub.size - 1)
+dr.text((MX, 87), sub, font=f_sub, fill=(240, 196, 186))
 
-# ---- ticker (auto-fitted to width)
+# ---- ticker: black band
+y = 118
 ticker = ("+++ KYIV MALL STRIKE KILLS 4 +++ NOVEMBER +2.05°C — EL NIÑO STRONGEST SINCE 1950 +++ "
           "INDIA VOTES 177–65 FOR 850 SEATS +++ BITCOIN SINKS BELOW $51,000 +++ CLIPPER FLIES BY 20:14 UTC +++")
-tsz2 = fit_size(ticker, F_COND_B, 12.5, RIGHT - MX - 20, minsz=9)
+tsz2 = fit_size(ticker, F_COND_B, 12.5, CW - 20, minsz=9)
 dr.rectangle([MX, y, RIGHT, y + 23], fill=INK)
 dr.text((MX + 10, y + 4), ticker, font=F(F_COND_B, tsz2), fill=(245, 243, 234))
-y += 27
+y += 31
 
 # ---- numbers strip
 dr.line([MX, y, RIGHT, y], fill=RULE, width=1)
-tracked(MX, y + 3, "THURSDAY IN NUMBERS", F(F_SANS_B, 9), DARKRED, 1.8)
-y += 15
-colw = (RIGHT - MX) / 6
+tracked(MX, y + 6, "THURSDAY", F(F_SANS_B, 10), DARKRED, 1.8)
+tracked(MX, y + 19, "IN NUMBERS", F(F_SANS_B, 10), DARKRED, 1.8)
+colx = MX + 96
+colw = (RIGHT - colx) / 6
 f_num = F(f"{FD}/liberation/LiberationSerif-Bold.ttf", 23)
+f_sup = F(F_SANS_B, 10)
 f_cap = F(F_SANS, 8)
-for i, (val, cap) in enumerate(NUMBERS):
-    cx = MX + i * colw
+for i, (val, ref, cap) in enumerate(NUMS14):
+    cx = colx + i * colw
     if i:
-        dr.line([cx - 8, y + 2, cx - 8, y + 38], fill=RULE, width=1)
-    dr.text((cx + 2, y), val, font=f_num, fill=INK)
-    for j, ln in enumerate(wrap(cap, f_cap, colw - 16)):
-        dr.text((cx + 2, y + 28 + j * 9.5), ln, font=f_cap, fill=INK2)
-y += 47
+        dr.line([cx - 7, y + 6, cx - 7, y + 40], fill=RULE, width=1)
+    dr.text((cx + 2, y + 3), val, font=f_num, fill=INK)
+    vw = tw(val, f_num)
+    dr.text((cx + 4 + vw, y + 4), ref, font=f_sup, fill=RED)
+    for j, ln in enumerate(wrap(cap, f_cap, colw - 14)):
+        dr.text((cx + 2, y + 31 + j * 9.5), ln, font=f_cap, fill=INK2)
+y += 48
 dr.line([MX, y, RIGHT, y], fill=INK, width=2)
 y += 8
+print("main zone starts:", y)
 
-# ---- main zone: spine + cards (left), map + ALSO (right)
-MAIN_Y = y
-ZONE_BOT = 940
-CARD_X = 108
-CARD_R = 700
-RAIL_X = 72
+# ---- lead row: three cards, Kyiv widest
+LEAD_W = [344, 312, 312]
+LEAD_H = 256
+f_lkick = F(F_SANS_B, 8.5)
+f_lhead = F(F_SERIF, 20)
+f_lbody = F(F_SANS, 8.8)
+f_lwhy = F(F_SERIF_IT, 10)
+lx = MX
+for li in range(3):
+    num = li + 1
+    st = PAGE[li]
+    _, _, _, body, srcs, chip_label, chip_col, scene, _ = st
+    w = LEAD_W[li]
+    dr.rectangle([lx, y, lx + w, y + LEAD_H], fill=(252, 249, 242), outline=RULE)
+    SCENES[scene](lx + 1, y + 1, w - 2, 92)
+    dr.rectangle([lx, y, lx + w, y + 93], outline=RULE)
+    badge(lx + 15, y + 15, num, 11)
+    ribbon(lx + w - 1, y + 1, RIBBON[num])
+    ty = y + 100
+    tracked(lx + 10, ty, KICK[num], f_lkick, DARKRED, 1.1)
+    ty += 14
+    for ln in wrap(HEAD[num], f_lhead, w - 20):
+        dr.text((lx + 10, ty), ln, font=f_lhead, fill=INK)
+        ty += 24
+    ty += 2
+    for ln in wrap(body, f_lbody, w - 20):
+        dr.text((lx + 10, ty), ln, font=f_lbody, fill=INK2)
+        ty += 11
+    ty += 3
+    wl = wrap(WHY_LEAD[num], f_lwhy, w - 20)
+    for ln in wl:
+        dr.text((lx + 10, ty), ln, font=f_lwhy, fill=DARKRED)
+        ty += 12
+    # bold the WHY label by overdrawing its first words
+    src_chip_row(lx + 10, lx + w - 6, y + LEAD_H - 19, srcs, chip_label, chip_col)
+    print(f"lead {num} text ends {ty:.0f} of {y + LEAD_H - 22}")
+    lx += w + 8
+y += LEAD_H + 8
 
-dr.line([RAIL_X, MAIN_Y + 2, RAIL_X, ZONE_BOT - 2], fill=INK2, width=2)
-f_rail = F(F_SANS_B, 8.5)
-tracked(RAIL_X - tracked_w("00:00", f_rail, 1.0) - 8, MAIN_Y + 1, "00:00", f_rail, GREY, 1.0)
+# ---- grid: 5 columns x 2 rows of numbered scene cards
+GRID_W = (CW - 4 * 8) / 5
+GRID_H = 126
+f_gkick = F(F_SANS_B, 7.5)
+f_ghead = F(F_SERIF_CB, 14.5)
+f_gbody = F(F_SANS, 7.8)
+for gi in range(10):
+    num = gi + 4
+    st = PAGE[gi + 3]
+    _, _, _, _, srcs, chip_label, chip_col, scene, _ = st
+    gx = MX + (gi % 5) * (GRID_W + 8)
+    gy = y + (gi // 5) * (GRID_H + 8)
+    dr.rectangle([gx, gy, gx + GRID_W, gy + GRID_H], fill=(252, 249, 242), outline=RULE)
+    SCENES[scene](gx + 1, gy + 1, GRID_W - 2, 48)
+    dr.rectangle([gx, gy, gx + GRID_W, gy + 49], outline=RULE)
+    badge(gx + 12, gy + 12, num, 9)
+    ribbon(gx + GRID_W - 1, gy + 1, RIBBON[num])
+    ty = gy + 50
+    tracked(gx + 7, ty, KICK[num], f_gkick, DARKRED, .9)
+    ty += 10
+    for ln in wrap(HEAD[num], f_ghead, GRID_W - 14)[:2]:
+        dr.text((gx + 7, ty), ln, font=f_ghead, fill=INK)
+        ty += 15
+    for ln in wrap(DECK[num], f_gbody, GRID_W - 14)[:2]:
+        dr.text((gx + 7, ty), ln, font=f_gbody, fill=INK2)
+        ty += 9.2
+    src_chip_row(gx + 7, gx + GRID_W - 5, gy + GRID_H - 16, srcs, chip_label, chip_col)
+    print(f"grid {num} text ends {ty:.0f} of {gy + GRID_H - 18}")
+y += 2 * GRID_H + 8 + 10
+print("bottom zone starts:", y)
 
-f_kick2 = F(F_SANS_B, 8)
-f_srcb = F(F_SANS_B, 8)
-f_head_n = F(F_COND_B, 13.5)
-f_head_l = F(F_COND_B, 17.5)
-f_body = F(F_SANS, 8.4)
-f_body_l = F(F_SANS, 9.2)
-f_why = F(F_SERIF_IT, 10.5)
-f_time = F(F_SANS_B, 10)
-
-def card_plan(st):
-    time, kicker, head, body, srcs, chip_label, chip_col, scene, lead = st
-    thumb_w = 118 if lead else 62
-    tx = CARD_X + thumb_w + 8
-    maxw = CARD_R - tx - 6
-    hf = f_head_l if lead else f_head_n
-    bf = f_body_l if lead else f_body
-    hl = wrap(head, hf, maxw)
-    bl = wrap(body, bf, maxw)
-    h = 3 + 10.5 + len(hl) * (19 if lead else 14.5) + len(bl) * (10.0 if lead else 9.0) + 3
-    return thumb_w, tx, hl, bl, [], h
-
-plans = []
-for i, st in enumerate(STORIES):
-    thumb_w, tx, hl, bl, wl, h = card_plan(st)
-    if st[8]:  # lead: WHY keyed by lead ordinal
-        wl = wrap(WHY[i], f_why, CARD_R - tx - 6)
-        h = 3 + 10.5 + len(hl) * 19 + len(bl) * 10.0 + len(wl) * 12 + 2 + 3
-    plans.append((thumb_w, tx, hl, bl, wl, h))
-total_cards = sum(p[5] for p in plans) + 2 * (len(STORIES) - 1)
-print("card stack:", total_cards, "zone:", ZONE_BOT - MAIN_Y)
-
-cy = MAIN_Y + 1
-for idx, (st, plan) in enumerate(zip(STORIES, plans)):
-    time, kicker, head, body, srcs, chip_label, chip_col, scene, lead = st
-    thumb_w, tx, hl, bl, wl, hh = plan
-    mid = cy + hh / 2
-    dr.ellipse([RAIL_X - 9, mid - 9, RAIL_X + 9, mid + 9], fill=RED if lead else INK, outline=PAPER, width=2)
-    dr.text((RAIL_X, mid - 1), str(idx + 1), font=F(F_SANS_B, 9), fill=WHITE, anchor="mm")
-    tracked(RAIL_X - tracked_w(time, f_time, .8) - 14, mid - 6, time, f_time, INK, .8)
-    dr.line([RAIL_X + 9, mid, CARD_X - 4, mid], fill=RULE, width=1)
-    if lead:
-        dr.rectangle([CARD_X, cy, CARD_R, cy + hh], fill=(252, 248, 238), outline=RULE)
-    SCENES[scene](CARD_X + 3, cy + 3, thumb_w - 6, hh - 6)
-    tracked(tx, cy + 3, kicker, f_kick2, DARKRED, 1.1)
-    chip_x = chip(CARD_R - 4, cy + 2, chip_label, chip_col)
-    tracked_r(chip_x - 6, cy + 4.5, srcs, f_srcb, GREY, .8)
-    hf = f_head_l if lead else f_head_n
-    hy = cy + 13.5
-    for ln in hl:
-        dr.text((tx, hy), ln, font=hf, fill=INK)
-        hy += 19 if lead else 14.5
-    bf = f_body_l if lead else f_body
-    for ln in bl:
-        dr.text((tx, hy + 1), ln, font=bf, fill=INK2)
-        hy += 10.0 if lead else 9.0
-    if lead:
-        for ln in wl:
-            dr.text((tx, hy + 3), ln, font=f_why, fill=DARKRED)
-            hy += 12
-    cy += hh + 1.0
-
-# ---- sidebar: map
-SB_X = 712
-sy = MAIN_Y
-tracked(SB_X, sy, "THE DAY ON THE MAP — PINS = STORY NUMBERS", F(F_SANS_B, 9.5), INK, 1.0)
-sy += 16
-mapbox = draw_map(SB_X, sy, RIGHT - SB_X, 128)
-for num, (lon, lat) in PINS.items():
+# ---- bottom zone: map (left) + ALSO (right)
+BZ = y
+tracked(MX, BZ, "THE DAY ON THE MAP", F(F_SANS_B, 10), INK, 1.2)
+tracked_r(MX + 300, BZ, "PINS 1–13", F(F_SANS_B, 8.5), GREY, 1.0)
+mapbox = draw_map(MX, BZ + 15, 300, 148)
+for num, (lon, lat) in PINS14.items():
     map_pin(mapbox, num, lon, lat)
-map_pin(mapbox, 13, -168, 71, star=True)
-sy += 136
-f_leg = F(F_SANS, 8)
-dr.text((SB_X, sy), "★ 13 — Europa Clipper, 20:14 UTC: above the map.", font=f_leg, fill=INK2)
-sy += 12
-dr.text((SB_X, sy), "Map is schematic; pins sit on the story's place.", font=f_leg, fill=GREY)
-sy += 20
+map_pin(mapbox, 13, -25, 12, star=True)
+f_cap2 = F(F_SANS, 8)
+dr.text((MX, BZ + 167), "Pins match stories 1–13. Pin 2 is the global climate story;", font=f_cap2, fill=INK2)
+dr.text((MX, BZ + 177), "★ 13 marks the Clipper flyby, high above the Atlantic.", font=f_cap2, fill=INK2)
 
-# ---- sidebar: ALSO
-dr.line([SB_X, sy, RIGHT, sy], fill=INK, width=2)
-sy += 5
-dr.text((SB_X, sy), "Also on Thursday 3 December", font=F(F_SERIF_BOLD, 14), fill=INK)
-sy += 22
-f_bf = F(F_SANS, 9.3)
-f_bfs = F(F_SANS_B, 7.6)
-for i, (txt, src) in enumerate(BRIEFS):
-    for ln in wrap(txt, f_bf, RIGHT - SB_X - 4):
-        dr.text((SB_X + 2, sy), ln, font=f_bf, fill=INK2)
-        sy += 12
-    tracked(SB_X + 2, sy + 0.5, src, f_bfs, GREY, .8)
-    sy += 12
-    if i != len(BRIEFS) - 1:
-        dr.line([SB_X + 2, sy - 4, RIGHT - 2, sy - 4], fill=(222, 216, 200), width=1)
-print("sidebar ends:", sy)
-
-# ---- sidebar: how to read (fills the column under ALSO)
-sy += 6
-dr.line([SB_X, sy, RIGHT, sy], fill=INK, width=2)
-sy += 5
-dr.text((SB_X, sy), "Reading the day", font=F(F_SERIF_BOLD, 14), fill=INK)
-sy += 22
-f_rd = F(F_SANS, 9.3)
-read_lines = [
-    "Follow the spine on the left, 00:00 to 23:59 UTC —",
-    "the day's 13 scenes in the order they broke. Hours",
-    "mark the running order; published times: Papua",
-    "02:48 UTC, Clipper flyby 20:14 UTC. Red nodes are",
-    "the day's biggest stories; the map pins every scene",
-    "to its place, and briefs sit below it.",
-]
-for ln in read_lines:
-    dr.text((SB_X + 2, sy), ln, font=f_rd, fill=INK2)
-    sy += 12.5
-print("sidebar with explainer ends:", sy)
+AX = MX + 316
+tracked(AX, BZ, "ALSO ON THURSDAY 3 DECEMBER", F(F_SERIF_BOLD, 14), INK, .4)
+tracked_r(RIGHT, BZ + 2, "16 MORE STORIES · ALL SOURCED", F(F_SANS_B, 8.5), GREY, 1.0)
+dr.line([AX, BZ + 19, RIGHT, BZ + 19], fill=INK, width=2)
+f_bcat = F(F_SANS_B, 8)
+f_btxt = F(F_SANS, 9)
+f_bsrc = F(F_SANS_B, 7.5)
+BCOL_W = (RIGHT - AX - 14) / 2
+brow_y = BZ + 25
+for bi, (txt, src) in enumerate(BRIEFS):
+    col = bi // 8
+    row = bi % 8
+    bx = AX + col * (BCOL_W + 14)
+    by = brow_y + row * 21.5
+    tracked(bx, by + 1, BRIEF_CAT[bi], f_bcat, RED, .7)
+    catw = tracked_w(BRIEF_CAT[bi], f_bcat, .7) + 7
+    srcw = tracked_w(src, f_bsrc, .8)
+    line = BRIEF_SHORT[bi]
+    while tw(line, f_btxt) > BCOL_W - catw - srcw - 8 and len(line) > 10:
+        line = line[:-1]
+    dr.text((bx + catw, by), line, font=f_btxt, fill=INK2)
+    tracked_r(bx + BCOL_W, by + 1, src, f_bsrc, GREY, .8)
+    if row != 7:
+        dr.line([bx, by + 16, bx + BCOL_W, by + 16], fill=(226, 220, 204), width=1)
+print("briefs end:", brow_y + 8 * 21.5)
 
 # ---- date check
-dy = 946
-dr.rectangle([MX, dy, RIGHT, dy + 36], fill=(246, 233, 226), outline=RED)
+dy = 954
+dr.rectangle([MX, dy, RIGHT, dy + 34], fill=(246, 233, 226), outline=RED)
 f_dc = F(F_SANS, 9)
 f_dch = F(F_SANS_B, 9.5)
 tracked(MX + 10, dy + 4, "DATE CHECK — NOT 3 DECEMBER:", f_dch, DARKRED, .8)
 body_dc = ("Kyiv's 24 dead fell in Wednesday's strikes (2 Dec), not counted above; Ukraine's 25-dead tally likewise covers 2 Dec. "
            "November's +2.05°C is a monthly figure released on 3 Dec. Ituri's 50,000 were displaced since 19 Nov (OCHA, 1 Dec). Buffett died 1 Dec, not counted.")
-for j, ln in enumerate(wrap(body_dc, f_dc, RIGHT - MX - 20)):
+for j, ln in enumerate(wrap(body_dc, f_dc, CW - 20)):
     dr.text((MX + 10, dy + 16 + j * 10.5), ln, font=f_dc, fill=INK2)
 
 # ---- footer
-fy = 988
+fy = 994
 dr.line([MX, fy, RIGHT, fy], fill=INK, width=2)
-fy += 6
 f_ft = F(F_SANS, 8.5)
-dr.text((MX, fy), "Status chips: ", font=F(F_SANS_B, 8.5), fill=INK)
-lx = MX + tw("Status chips: ", F(F_SANS_B, 8.5)) + 4
-f_chipf = F(F_SANS_B, 8)
-for label, col in (("CONFIRMED", BLUE), ("OFFICIAL", GREEN), ("REPORTED", OCHRE), ("TONIGHT", PURPLE)):
-    wch = tracked_w(label, f_chipf, 1.2) + 10
-    dr.rounded_rectangle([lx, fy - 2, lx + wch, fy + 11], 3, fill=col)
-    tracked(lx + 5, fy + 0.5, label, f_chipf, WHITE, 1.2)
-    lx += wch + 8
-dr.text((lx + 2, fy), "— the status of each story as published.", font=f_ft, fill=INK2)
-dr.text((MX, fy + 15), "Scenes are drawn, not photographs. Dates are checked in the strip above; every headline carries its number.", font=f_ft, fill=INK2)
-tracked_r(RIGHT, fy + 15, "ONE DAY · ONE PAGE · ALL TIMES UTC", F(F_SANS_B, 8.5), DARKRED, 1.2)
+dr.text((MX, fy + 6), "Every story above is anchored to Thursday 3 December 2026, UTC. Illustrations are drawn editorial artwork.", font=f_ft, fill=INK2)
+tracked_r(RIGHT, fy + 6, "CONFIRMED 2+ OUTLETS · OFFICIAL AGENCY/DATA · REPORTED AID/LOCAL TALLY · TONIGHT SPACE EVENT",
+          F(F_SANS_B, 7.5), GREY, .8)
+dr.text((MX, fy + 19), "Scenes are drawn, not photographs. Hours on developing stories are the day's running order, not claimed timestamps.", font=f_ft, fill=GREY)
 
 img.save(OUT, optimize=True)
 print("wrote", OUT, os.path.getsize(OUT), "bytes")

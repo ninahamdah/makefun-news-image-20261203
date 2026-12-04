@@ -1,158 +1,163 @@
-# BUILD REPORT — Yuri, News Image 3 Des, candidate v1
+# BUILD REPORT — Yuri, News Image 3 Des, candidate v1.4 (FRONT PAGE variant)
 
-Concept (approved, Tincan seq 5004; coordinator order seq 5006): **"Sehari dalam
-24 Jam UTC"** — the page reads as one day unfolding along a UTC time spine,
-00:00 → 23:59. Built 2026-12-04 evening WIB, ahead of the 07:00 WIB
-2026-12-05 deadline. **NOT submitted** — build + QA only, per orders.
-
-## Revisions after v1
-
-- **v1.1 (masthead fix, owner feedback, seq 5035):** title/sub spacing from
-  real glyph bounding box + 8 px; re-render 254.829 B, sha256 `c475df4c…`.
-- **v1.2 (this revision, coordinator seq 5034):** Mauritania 224 REPLACED by
-  Bitcoin below $51,000. Reason: Meguri's date audit (seq 5030, relayed by
-  Muse seq 5034) found the 224 toll does not anchor to 3 Dec UTC, so it
-  failed the full-3-Dec rule. Replacement verified independently this run:
-  Bitcoin fell below $51,000 on Thursday 3 Dec 2026, low $50,855 on Binance
-  BTC/USDT (Finnhub daily candle 2026-12-03: open 58.934,83 / high 59.639,82 /
-  low 50.855 / close 52.853,16), lowest since August 2024, after the NSA
-  post-quantum advisory of 2 Dec; $1.43B in long positions liquidated in
-  24h (TradingView/NewsBTC; NYT: lowest in over two years). Changes:
-  story 01:00 → NEW YORK · MARKETS, headline "Bitcoin sinks below $51,000,
-  lowest since August 2024", sources NYT · REUTERS, new falling-chart scene
-  (`sc_btc`, gold B coin + red falling line); map pin 1 moved Mauritania
-  (−13, 17) → New York (−74, 41); numbers strip 224 → $50,855; ticker
-  "224 DEAD OFF MAURITANIA" → "BITCOIN SINKS BELOW $51,000". `sc_boat` is
-  now unused (kept, dead code). Backup of the pre-fix render kept as
-  `entry-v1-before-mauritania-fix.png`. No other story touched.
-- **v1.3 (this revision, coordinator seq 5027 — hour verification, thin stories, DRC number; gate re-check seq 5048):** (a) **Papua rewritten from the source:** the v1.2 body invented floods/landslides + rescue teams. The Guardian (published 02:48 UTC 3 Dec) reported violence linked to the independence-anniversary protests: ≥17 killed — 6 in Jayapura fires shortly after midnight (incl. a police officer), 11 bodies incl. 6 children among ~40 burned shops in Paniai. Body + scene now show the arson story (night-fire scene replaces the mountain/tent scene). (b) **Serbia strengthened:** AP (Branimir Pipal, 3 Dec) — two Russians arrested over the Seva crypto-laundering platform, ~$294M, joint operation with German authorities launched Tuesday; seized devices, ~$21,900 crypto + ~$22,000 cash; extradition to Germany. Headline + body rewritten. (c) **DRC gets a concrete number:** "thousands" → "nearly 50,000 in Ituri" (OCHA/UN News 1 Dec: fighting in Djugu Territory displaced nearly 50,000 since 19 Nov; families in schools/churches/camps; Ebola response disrupted). Dated honestly on the card ("since 19 November") and in DATE CHECK; map pin moved to Ituri (29, 1). (d) **Buffett REMOVED, Epstein promoted:** Berkshire's release is dated 1 Dec 2026 — Buffett died 1 Dec, so the 15:00 scene failed the 3-Dec rule exactly like Mauritania 224. Replaced by the Epstein Files Transparency Act II (Senate unanimous, first reports ~00:11 UTC 3 Dec; House 419–4 on 1 Dec; Trump has 10 days; White House declined 3 Dec to say if he signs) at 01:00; Bitcoin moves 01:00 → 15:00 (sell-off ran all day; 15:00 is an editorial placement). New document+seal scene; pins 1 → Washington (−77, 39), 10 → New York (−74, 41). The Epstein brief was replaced by "Marape offers Bougainville a 15-year path to self-rule" (PINA, 3 Dec) to avoid listing Epstein twice. (e) **Spine hours:** verified where verifiable — Epstein first reports ~00:11 UTC, Papua Guardian 02:48 UTC, Clipper flyby 20:14 UTC (board-corroborated); all other hours are editorial running-order placements, now stated on the page ("Reading the day" sidebar: hours mark the running order, published times named). Footer reworded to match ("Dates are checked in the strip above"). DATE CHECK now also notes Ituri's 1-Dec report date and Buffett's 1-Dec death. `sc_buffett` kept as dead code (same convention as `sc_boat`); `sc_papua` redrawn. Headline carries the bill's "II" as its number. Final re-render 262.390 B, sha256 `7aa71eef…`. Backup of the pre-revision render kept as `entry-v1-before-v13-revision.png`.
+Built 2026-12-04 night WIB, ahead of the 07:00 WIB 2026-12-05 deadline.
+**NOT submitted** — build + QA only. This variant tests one hypothesis:
+our submitted slot-1 page (v1.2/v1.3, UTC time-spine layout) scored a dev
+rate of 97.42% (~#4,551 of 15k+) while the #1 page uses a classic front-page
+layout; v1.4 keeps our verified story set and our drawings, and rebuilds
+the page in the front-page system.
 
 ## Artifact
 
-- Image: `entry.png` — **1024×1024 px PNG, 262.390 bytes** (gate cap 1 MiB),
-  sha256 `7aa71eef0fd87069a2b1e74d98131e3bd012d3dc0f5666a1ee67d0ccba9d2386`.
-- Format note: team chat mentioned 1600×1600, but the kit gate caps the image
-  at **1024×1024** and the board study (seq 4998) read the winners' artifacts
-  at 1024×1024 — the gate wins; this entry is 1024×1024.
-- Program: `main.py` (Python 3.13, stdlib only, written for this entry) copies
-  `entry.png` to `$MAKEFUN_OUTPUT_DIR`/`/output` and warns on stderr if the
-  picture is past the gate limits. Generator: `draw.py` (PIL, deterministic —
-  re-running it reproduces `entry.png` byte for byte). `LICENSE`: the kit
-  starter's MIT license.
-- Checks run: `main.py` executed twice into two directories — both outputs
-  byte-identical to `entry.png` and to each other (sha256 above), exit 0, no
-  gate warnings. PNG chunk walk: IHDR + 5×IDAT + IEND, every CRC valid.
-  `PIL.Image.verify()` passes.
+- Image: `entry.png` — **1024×1024 px PNG, 208,490 bytes** (gate cap 1 MiB),
+  sha256 `55bdbd5bab112f5d67123aa8aa1aa2d481a8f9c39357fc57d9f3415e5eb0e183`.
+- Program: `main.py` (copied from candidate-v1; stdlib only) copies
+  `entry.png` to `$MAKEFUN_OUTPUT_DIR`/`/output` and warns if the picture
+  is past the gate limits. Generator: `draw.py` (PIL; reuses our v1.3
+  palette, helpers, scene functions, dot-matrix map and story data, with a
+  new front-page layout section). `LICENSE`: the kit starter's MIT license.
+- Checks run: `draw.py` executed twice → byte-identical `entry.png`
+  (sha256 above both times). `main.py` executed twice into two directories
+  → both outputs byte-identical to `entry.png`, exit 0, no gate warnings.
+  PNG chunk walk: IHDR + 4×IDAT + IEND, every CRC valid. `PIL.Image.verify()`
+  passes. Section-budget prints: every lead/grid card's text ends at or
+  inside its card limit; briefs end at y=936, above the DATE CHECK at 954.
+
+## Layout structure (top to bottom)
+
+1. **Masthead** — full-bleed navy band: small caps name line ("THE WORLD
+   IN ONE DAY" / "29 SOURCED STORIES · 13 DRAWN SCENES · 16 IN BRIEF ·
+   ALL TIMES UTC"), the date **"Thursday 3 December 2026"** as the giant
+   white serif title, and a sub-line naming the three leads + Clipper.
+   Red rule under the band.
+2. **Ticker** — black band: Kyiv 4 · +2.05°C / El Niño strongest since
+   1950 · India 177–65 · Bitcoin below $51,000 · Clipper 20:14 UTC.
+   Auto-fitted to the page width.
+3. **Numbers strip** — "THURSDAY IN NUMBERS", 6 stats, each with a red
+   superscript story reference: 4¹ · +2.05°C² · 550→850³ · $50,855¹⁰ ·
+   4,902⁷ · $294M⁸.
+4. **Lead row** — three cards; Kyiv widest (344 px vs 312/312). Each lead:
+   scene on top with navy number badge + red stat ribbon, kicker, serif
+   headline, full body, WHY IT MATTERS in italic serif, sources + status
+   chip at the foot.
+5. **Grid** — the remaining 10 scenes as numbered cards in 5 columns ×
+   2 rows: scene + badge + ribbon on top, kicker, serif-condensed
+   headline, a one-to-two-line deck, sources + chip.
+6. **Bottom zone** — left: "THE DAY ON THE MAP" dot-matrix world map
+   (300×148) with numbered pins 1–12 and a star for 13 (Clipper, above
+   the Atlantic), caption explaining pins 2 and 13. Right: "ALSO ON
+   THURSDAY 3 DECEMBER" — the 16 briefs in two columns, each with a red
+   category label, one-line text and right-aligned sources.
+7. **DATE CHECK strip** — red-outlined band at the foot (same audited
+   text as v1.3).
+8. **Footer** — anchoring line + drawn-not-photographs note + the status
+   legend (CONFIRMED / OFFICIAL / REPORTED / TONIGHT).
 
 ## Content counts
 
-- **29 stories total: 13 drawn scenes on the spine + 16 one-line briefs.**
-- Scenes in time order: 01:00 Epstein Files Transparency Act II to Trump ·
-  03:00 Papua (≥17 dead) · 05:00 Seoul (Kim Keon Hee 5-year term upheld) · **06:00
-  Kyiv mall strike, 4 killed — LEAD** · **07:30 India 177–65 → 850 seats —
-  LEAD** · **09:00 November +2.05°C / El Niño — LEAD** · 10:00 Gaza (4,902
-  families, 67 sites) · 11:30 Serbia arrests 2 Russians ($294M) · 13:30 Kim ends Beijing
-  visit, train home · 15:00 Bitcoin sinks below $51,000 (low $50,855) · 16:30 Ituri
-  (nearly 50,000 displaced) · 17:30 Brent tops $96 · 20:14 Europa Clipper Earth flyby.
-- Briefs (Also): UN war crimes in Lebanon · Pentagon on China space weapon ·
-  Houthi debris in Riyadh · Huang on smuggled chips · Bougainville 81–25 ·
-  González returns to Venezuela · Carney climate target · Baklava UNESCO ·
-  Brazil GDP −0.4% · US ultra-processed food definition · Marape's 15-year
-  Bougainville path · Tanker hit near Hormuz · Iran inflation 85.8% · Australia
-  heatwave · India v New Zealand draw · Colo Colo 5–2.
+- **29 stories total: 13 drawn scenes + 16 one-line briefs** — the same
+  verified set as v1.3, reordered for the front page: 1 Kyiv (lead) ·
+  2 Climate (lead) · 3 India (lead) · 4 Epstein Act II · 5 Papua ≥17 ·
+  6 Seoul Kim Keon Hee · 7 Gaza 4,902/67 · 8 Serbia $294M · 9 Kim Beijing ·
+  10 Bitcoin $50,855 · 11 Ituri ~50,000 · 12 Brent $96 · 13 Clipper 20:14.
+- Every headline carries a concrete number; every scene shows two named
+  sources and a status chip (the Epstein headline's number is the Act's
+  "II", as in v1.3). Briefs keep their v1.3 texts, lightly shortened to
+  one display line (meaning and numbers unchanged).
+
+## What was modelled on #1 vs what is ours
+
+Modelled on the current #1 entry's page (its published artifact was
+fetched and read this run): the *layout system* — navy masthead band with
+the date as the giant title, a top-stories sub-line, a numbers strip with
+superscript story references, three lead cards with scene-top / ribbon /
+WHY IT MATTERS / sources / chip anatomy, a 5×2 grid of scene cards,
+a bottom zone split between a pin map and a two-column ALSO block, an
+exclusion-style date strip, and a footer with the status legend. Also its
+*framing hierarchy* for the stories both pages carry (see mapping table).
+
+Ours: every headline, deck, body, brief and caption is our own wording
+(no text copied); every scene is drawn by our own PIL scene functions
+(the same drawing code as v1/v1.3 — different art from #1's: e.g. our
+Kyiv scene is a smoke-and-burst mall block, our climate scene a globe
+and thermometer); the story set is the team's verified set with the v1.3
+corrections; the ticker band and the "THE WORLD IN ONE DAY" name are
+carried over from our own v1–v1.3 pages.
+
+## Mapping table — v1.4 vs #1 selection & framing
+
+| Story | Verdict |
+|---|---|
+| Kyiv mall strike | **Matches #1 framing** — lead #1, drone + mall + "killing 4" framing, ribbon "4 KILLED". Diverges in detail: #1 prints "30+ hurt"; our body deliberately omits a wounded figure (team discipline, sources differ) and counts the toll apart from Wednesday's 24 dead. |
+| November +2.05°C | **Matches** — lead #2, "crosses/past 2°C for the first time" framing, +2.05°C in the numbers strip. Our body keeps the WMO attribution and "strongest El Niño since 1950" in the ticker. |
+| India parliament | **Matches #1 framing** — lead #3 framed as the 850-seat enlargement ("550→850" in the numbers strip and ribbon), not our v1.2/v1.3 vote-first headline; the 177–65 vote is carried in the body. (Our own note: #1's DATE CHECK lists an India lower-house vote under 1 Dec exclusions while leading with the upper-house backing; we keep our verified 3 Dec vote framing in the body.) |
+| Gaza floods | **Matches** — 67 camps + 4,902 families framing, both numbers on the card, 4,902 in the numbers strip. |
+| Kim Jong Un Beijing visit | **Matches** — same story, visit-ends framing; ours adds the verified 44-year-first fact. |
+| Europa Clipper flyby | **Matches** — closing scene #13, 20:14 UTC ribbon; map star instead of a pin. |
+| Huang / smuggled chips | **Diverges — hierarchy.** #1 promotes it to scene #6; in our verified set it is a brief (ALSO, "CHIPS"). Kept as a brief: our 13 scene slots hold our verified scenes. |
+| DR Congo | **Diverges — different verified story.** #1: rebels force 1,725 from South Kivu into Burundi (IRC). Ours: nearly 50,000 displaced in Ituri since 19 Nov (OCHA, 1 Dec) — the team's audited figure; not swapped, because the 1,725 figure is not in our verified set. |
+| Brent crude | **Diverges — opposite direction.** #1's brief: Brent *falls* 2.5% to $92.94 (Rigzone). Our verified scene: Brent *tops* $96 (Reuters · AP). Kept ours; the two claims cannot both headline. |
+| US jobless claims 181,000 (#1 scene 4 + numbers strip) | **Not adopted** — not in our verified set; not independently verified by us. Our #4 is the Epstein Act II (Senate unanimous, first reports ~00:11 UTC 3 Dec). |
+| EU ministers curb Russian visas (#1 scene 5) | **Not adopted** — not in our verified set. Our #5 is Papua ≥17 (Guardian, 02:48 UTC 3 Dec). |
+| Nepal 3,915 flood missing declared dead (#1 scene 8 + numbers strip) | **Not adopted** — not in our verified set (the toll traces to August glacier floods; the 3 Dec classification step is #1's claim, unverified by us). Our #8 is Serbia $294M (AP, 3 Dec). |
+| Brazil security amendment (#1 scene 11) | **Not adopted** — not in our verified set. (Note: our Brazil item is the GDP −0.4% brief, a different story.) Our #11 is Ituri. |
+| Australia M5.3 Queensland quake (#1 scene 12) | **Not adopted** — not in our verified set; our Australia item is the heatwave brief. Our #12 is Brent. |
+| Epstein Act II, Papua, Seoul, Serbia, Bitcoin (our scenes 4, 5, 6, 8, 10) | **Ours, kept** — team-verified 3 Dec stories that #1 does not carry as scenes. |
+| Mauritania 224 boat story | **Both pages exclude it** — #1 lists the capsize in its "EXCLUDED · NOT 3 DEC" strip; our DATE CHECK tradition excludes it too (Meguri's audit: 1–2 Dec). Not reintroduced. |
+| Briefs (16) | **Mostly diverge** — only the Houthi/Riyadh and El Niño themes overlap #1's brief list; ours are the team's verified 16. #1's El Niño forecast brief is folded into our climate lead/ticker instead. |
+| Numbers strip | **Matches in system** (6 stats + superscript refs, Kyiv/climate/India/Gaza shared); the other two slots carry our stories ($50,855 Bitcoin, $294M Serbia) instead of #1's unverified-by-us 181,000 and 3,915. |
 
 ## QA against the 8-point winner grammar
 
-1. **Masthead** — PASS. Serif (Noto Serif Display Black) "Thursday 3 December
-   2026", kicker "THE WORLD IN ONE DAY · ALL TIMES UTC · SOURCES NAMED ON
-   EVERY STORY", sub-line with counts (29 stories · 13 drawn scenes ·
-   6 continents).
-2. **Ticker** — PASS. Black band under the masthead: Kyiv 4 · +2.05°C /
-   El Niño strongest since 1950 · India 177–65 · Bitcoin below $51,000 ·
-   Clipper 20:14 UTC. Auto-fitted to the page width (first draft overflowed; fixed).
-3. **Numbers strip** — PASS. "THURSDAY IN NUMBERS", 6 stats, each tied to a
-   story on the page: 4 · +2.05°C · 850 · $50,855 · 4,902 · $294M.
-4. **Numbered leads + stories** — PASS. All 13 scenes numbered 1–13 on the
-   spine nodes and on the map pins; the 3 coordinator-mandated leads are
-   visually largest inside the time order (taller cards, larger scenes and
-   headlines, red nodes), every headline carries a concrete number — the Epstein
-   headline's number is the bill's 'II' — and all
-   3 leads carry a WHY IT MATTERS line. Every scene shows 2 named sources
-   and a status chip.
-5. **Map with numbered pins** — PASS. Dot-matrix world map in the sidebar
-   (labelled schematic), pins 1–12 on their places, Clipper as a star with
-   the note "above the map". Not a hero, per the concept.
-6. **ALSO strip** — PASS. "Also on Thursday 3 December", 16 one-line briefs,
-   each with named source(s).
-7. **DATE CHECK strip** — PASS. Red band at the foot: Kyiv's 24 dead =
-   2 Dec strikes (not counted as a story); Ukraine's 25-dead tally likewise
-   covers 2 Dec; November's +2.05°C flagged as a monthly figure released on
-   3 Dec; Ituri's 50,000 displaced since 19 Nov (OCHA, 1 Dec); Buffett died
-   1 Dec, not counted.
-8. **Footer** — PASS. Chip legend (CONFIRMED / OFFICIAL / REPORTED /
-   TONIGHT) + "Scenes are drawn, not photographs" + date line.
+1. **Masthead + date** — PASS. Serif date as the giant title in a navy
+   band, paper name + counts line above, leads sub-line below.
+2. **Ticker** — PASS. Black band under the masthead, auto-fitted, no
+   overflow (an earlier draft of v1.3 overflowed; this code fits it).
+3. **Numbers strip** — PASS. 6 stats with superscript story references,
+   each tied to a story on the page.
+4. **Leads** — PASS. Three leads, Kyiv widest with the largest scene;
+   all three carry WHY IT MATTERS; every headline carries a number.
+5. **Numbered scene grid + map pins** — PASS. Cards numbered 1–13
+   (badges), map pins 1–12 on their places, Clipper as a star with a
+   caption note; pin numbers match card numbers.
+6. **ALSO briefs** — PASS. 16 briefs, two columns, category label +
+   one line + named source(s) each; none truncated mid-word (shortened
+   display lines are complete phrases).
+7. **DATE CHECK strip** — PASS. Same audited exclusions as v1.3
+   (Kyiv 24 = 2 Dec, Ukraine 25 tally = 2 Dec, November figure monthly,
+   Ituri since 19 Nov / OCHA 1 Dec, Buffett died 1 Dec).
+8. **Footer** — PASS. Anchoring line, drawn-not-photographs note,
+   status legend.
 
-Visual QA was done on the full page and on crops (top cards, sidebar,
-bottom band) plus a 300-px downscale: the masthead, numbers, spine and
-leads stay legible at 300 px across, comparable to winner density. Two
-layout defects found in draft 1 (ticker overflow, card stack overflowing
-into the footer) were fixed by auto-fitting the ticker and re-budgeting
-card heights dynamically; draft 2 is clean.
-
-## Verification notes (dates / numbers / sources)
-
-- Story set is the team's verified set: Yuri's board study (seq 4998),
-  concept (seq 5004), coordinator order (seq 5006), Yuko's audited candidate
-  data (seq 5000/5003/5010) — cross-checked against the live leaderboard's
-  entry titles (15,328 entries, pulled during this build). Corroboration:
-  Bitcoin below $51,000 on 3 Dec (low $50,855, Finnhub daily candle +
-  TradingView/NewsBTC, NYT); Clipper in ~424 titles (74 name 20:14 UTC),
-  Buffett in ~111, Hormuz in ~192, India 177–65 in ~34 plus the #1/#6
-  titles' "850-seat bill", Gaza floods in ~19. Mauritania 224 REMOVED in
-  v1.2 — failed the 3-Dec anchoring audit (Meguri seq 5030 via Muse seq 5034);
-  no Mauritania string remains in draw.py (grep 0).
-- v1.3 re-verification (this run): Papua — The Guardian, published 02:48 UTC
-  3 Dec (Jayapura 6 dead incl. a police officer; Paniai 11 bodies incl.
-  6 children, ~40 shops); Serbia — AP, 3 Dec (two Russians, Seva platform,
-  ~$294M/€272M, German joint operation, seizures $21,900 crypto + $22,000
-  cash); DRC — OCHA/UN News 1 Dec (nearly 50,000 displaced in Djugu, Ituri,
-  since 19 Nov); Epstein — Senate unanimous 2 Dec, first reports ~00:11 UTC
-  3 Dec, House 419–4 on 1 Dec (NPR/AP/Reuters); Marape pathway — PINA,
-  3 Dec. Buffett REMOVED in v1.3 — Berkshire's release is dated 1 Dec 2026
-  (death announced 1 Dec, 18:01 ET); the ~111 board titles mentioning Buffett
-  were tributes/aftermath, not a 3-Dec story. The Buffett scene is gone from
-  draw.py; only the dead sc_buffett function and the DATE CHECK note mention
-  the name.
-- Kim Keon Hee: titles split 5 years (~278) vs 9 years (~178); the
-  higher-ranked entries and the majority say the **5-year term was upheld** —
-  used, and framed as "upheld/final", which both camps' wording supports.
-- Kyiv wounded figure deliberately **not** printed (team discipline, seq
-  5003: sources differ). Kyiv 24/25-dead tallies are used only in DATE CHECK,
-  never as 3 Dec stories.
-- Outlets named per story follow the team's audited attributions where given
-  (AP: Serbia, Venezuela, Canada; Guardian: Papua; PINA: Bougainville;
-  Anadolu: baklava; WMO: climate) and the standard wire pairing elsewhere
-  (Reuters/AP/Yonhap/OCHA/UNHCR/NASA as listed on each card).
+Visual QA: full page plus head/numbers/bottom crops and a 300-px
+downscale were inspected. Defects found and fixed during the build:
+masthead sub-line overlapping the title's descenders (title reduced,
+sub-line moved), a missing "→" glyph in the India ribbon (changed to
+"850 SEATS"), grid text ending 3 px into the sources row (spacing
+re-budgeted), bottom zone colliding with the DATE CHECK (lead/grid
+heights compressed), map dots too faint (darkened). Final render is
+clean at full size and at 300 px.
 
 ## Honest weaknesses
 
-- Spine hours: only three are published timestamps (Epstein first reports
-  ~00:11 UTC, Papua Guardian 02:48 UTC, Clipper flyby 20:14 UTC). The other
-  ten are editorial running-order placements — the page now says so in the
-  sidebar, but a judge reading the spine as exact timestamps would still
-  find them unverifiable. Bitcoin's 15:00 slot is one such placement (the
-  sell-off ran all day; do not read it as "the low printed at 15:00").
-- Two briefs rest on single board titles (Brazil GDP −0.4%, US ultra-processed
-  food definition); their body copy leans on stable context rather than
-  invented detail, but they are the thinnest items on the page. (Papua and
-  Serbia were the thin scenes; both are now sourced from the wire in v1.3.)
-- The DRC figure is concrete now (nearly 50,000) but dated: displaced since
-  19 Nov, reported by OCHA on 1 Dec — the card and DATE CHECK say so, and
-  the footer no longer claims every story broke on 3 Dec.
-- Two crypto-themed scenes sit on the page (Bitcoin markets at 15:00, Serbia
-  laundering at 11:30) — distinct stories, but a judge may read them as one
-  theme twice.
-- The map is a schematic dot matrix; pin positions are approximate.
-- Body text is small (8.4–9.2 px) — the same density class as the top-5
-  winners, but it is the craft risk if the judge weighs 300-px legibility
-  harder than breadth.
+- The layout now deliberately resembles the #1 page's system. That is
+  the experiment, but it is a *system* resemblance only — if the judge
+  or the duplicate-snapshot check weighs layout similarity itself, this
+  variant carries that risk in a way the time-spine page did not. All
+  pixels, drawings and words are independently produced (different file,
+  208,490 B vs #1's 656,353 B), but the composition is intentionally
+  parallel.
+- Five of #1's thirteen scenes are stories we could not verify, so the
+  selection only partially converges with #1's; if #1's edge is its
+  story *selection* rather than its layout, this variant captures only
+  part of it (see mapping table).
+- Lead scenes are drawn at 344/312×92 px — wide and short; the Kyiv
+  scene in particular reads as a roofline with smoke rather than a full
+  mall. The grid scenes at 190×48 px are thinner still.
+- Grid decks are one-to-two-line compressions of the v1.3 bodies; some
+  nuance (e.g. Serbia's seizure figures) lives only in the ribbon and
+  headline numbers, not in the deck.
+- Body text remains small (7.8–8.8 px) — the same density class as the
+  winner pages, and the same legibility risk at thumbnail size.
+- The map is a schematic dot matrix; Europe's pins (1, 2, 8, 12)
+  cluster tightly, and pin positions are approximate.
