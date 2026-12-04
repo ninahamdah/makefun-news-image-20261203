@@ -1,163 +1,205 @@
-# BUILD REPORT — Yuri, News Image 3 Des, candidate v1.4 (FRONT PAGE variant)
+# BUILD REPORT — Yuri, News Image 3 Des, candidate v1.5 (FRONT PAGE, second pass)
 
 Built 2026-12-04 night WIB, ahead of the 07:00 WIB 2026-12-05 deadline.
-**NOT submitted** — build + QA only. This variant tests one hypothesis:
-our submitted slot-1 page (v1.2/v1.3, UTC time-spine layout) scored a dev
-rate of 97.42% (~#4,551 of 15k+) while the #1 page uses a classic front-page
-layout; v1.4 keeps our verified story set and our drawings, and rebuilds
-the page in the front-page system.
+**NOT submitted** — build + QA only. v1.5 forks v1.4 (dev rate 98.2493%,
+~#600–700) and applies the ranked fixes from the v1.4-vs-#1 gap analysis
+(`../v14-vs-top1-GAPS.md`): close the remaining 0.9245-point gap to #1
+(99.1738%) by fixing story selection, the Brent error, scene art, the
+map, the trust strip and numeral-less briefs. candidate-v14 and
+candidate-v1 were not modified (their entry.png hashes still verify as
+55bdbd5b… and 7aa71eef…).
 
 ## Artifact
 
-- Image: `entry.png` — **1024×1024 px PNG, 208,490 bytes** (gate cap 1 MiB),
-  sha256 `55bdbd5bab112f5d67123aa8aa1aa2d481a8f9c39357fc57d9f3415e5eb0e183`.
-- Program: `main.py` (copied from candidate-v1; stdlib only) copies
-  `entry.png` to `$MAKEFUN_OUTPUT_DIR`/`/output` and warns if the picture
-  is past the gate limits. Generator: `draw.py` (PIL; reuses our v1.3
-  palette, helpers, scene functions, dot-matrix map and story data, with a
-  new front-page layout section). `LICENSE`: the kit starter's MIT license.
+- Image: `entry.png` — **1024×1024 px PNG, 213,216 bytes** (gate cap
+  1 MiB), sha256 `0bfea6a5958dc5c799ba386e9f0b6bdb340787c022aad9a2419a141d35e2ecc0`.
+- Program: `main.py` (copied from candidate-v14, docstring relabelled)
+  copies `entry.png` to `$MAKEFUN_OUTPUT_DIR`/`/output` and warns if the
+  picture is past the gate limits. Generator: `draw.py` (PIL, stdlib
+  only at runtime besides PIL itself for drawing). `LICENSE`: the kit
+  starter's MIT license.
 - Checks run: `draw.py` executed twice → byte-identical `entry.png`
-  (sha256 above both times). `main.py` executed twice into two directories
-  → both outputs byte-identical to `entry.png`, exit 0, no gate warnings.
-  PNG chunk walk: IHDR + 4×IDAT + IEND, every CRC valid. `PIL.Image.verify()`
-  passes. Section-budget prints: every lead/grid card's text ends at or
-  inside its card limit; briefs end at y=936, above the DATE CHECK at 954.
+  (sha256 above both times). `main.py` executed twice into two
+  directories → both outputs byte-identical to `entry.png`, exit 0, no
+  gate warnings. PNG chunk walk: IHDR + 4×IDAT + IEND, every CRC valid.
+  `PIL.Image.verify()` passes. Section-budget prints: every lead text
+  block ends ≥12 px inside its limit; every grid card ends at or 1 px
+  inside its limit; briefs end at y=952.6, above the trust strip at 954;
+  no brief was truncated by the fit loop (the renderer prints any
+  truncation — none occurred).
 
-## Layout structure (top to bottom)
+## Changes vs v1.4, by gap-analysis rank
 
-1. **Masthead** — full-bleed navy band: small caps name line ("THE WORLD
-   IN ONE DAY" / "29 SOURCED STORIES · 13 DRAWN SCENES · 16 IN BRIEF ·
-   ALL TIMES UTC"), the date **"Thursday 3 December 2026"** as the giant
-   white serif title, and a sub-line naming the three leads + Clipper.
-   Red rule under the band.
-2. **Ticker** — black band: Kyiv 4 · +2.05°C / El Niño strongest since
-   1950 · India 177–65 · Bitcoin below $51,000 · Clipper 20:14 UTC.
-   Auto-fitted to the page width.
-3. **Numbers strip** — "THURSDAY IN NUMBERS", 6 stats, each with a red
-   superscript story reference: 4¹ · +2.05°C² · 550→850³ · $50,855¹⁰ ·
-   4,902⁷ · $294M⁸.
-4. **Lead row** — three cards; Kyiv widest (344 px vs 312/312). Each lead:
-   scene on top with navy number badge + red stat ribbon, kicker, serif
-   headline, full body, WHY IT MATTERS in italic serif, sources + status
-   chip at the foot.
-5. **Grid** — the remaining 10 scenes as numbered cards in 5 columns ×
-   2 rows: scene + badge + ribbon on top, kicker, serif-condensed
-   headline, a one-to-two-line deck, sources + chip.
-6. **Bottom zone** — left: "THE DAY ON THE MAP" dot-matrix world map
-   (300×148) with numbered pins 1–12 and a star for 13 (Clipper, above
-   the Atlantic), caption explaining pins 2 and 13. Right: "ALSO ON
-   THURSDAY 3 DECEMBER" — the 16 briefs in two columns, each with a red
-   category label, one-line text and right-aligned sources.
-7. **DATE CHECK strip** — red-outlined band at the foot (same audited
-   text as v1.3).
-8. **Footer** — anchoring line + drawn-not-photographs note + the status
-   legend (CONFIRMED / OFFICIAL / REPORTED / TONIGHT).
+### Gap 1 — story selection (HIGH)
+Adopted as scenes, with the gap file's verified copy and sources:
+**4 US jobless claims** — fell 10,000 to 181,000, week to 28 Nov, lowest
+since May 1969, 4-week average 194,000 (Reuters · AP, OFFICIAL, ribbon
+"SINCE 1969"); **5 EU Russian-visa curb** — eight commitments agreed in
+Brussels to cut non-essential Russian travel to a minimum (EU Council ·
+Euronews, OFFICIAL, "8 STEPS"); **8 Nepal** — 3,915 missing declared
+dead: 3,292 Nepalis + 623 foreigners from 19 countries, 1,370 still
+missing (CNN · Reuters, CONFIRMED, "3,915 DEAD"); **11 Brazil** —
+Congress promulgated Constitutional Amendment 142/2026, writing the
+SUSP security system into the constitution (UPI · Prensa Latina,
+OFFICIAL, "ENACTED"); **12 Australia** — M5.3 at 5 km depth off Mackay,
+497 felt reports Townsville→Gladstone, no tsunami threat (Geoscience
+Australia · ABC, OFFICIAL, "M5.3 QUAKE").
+**Congo swap:** Ituri (~50,000 since 19 Nov, OCHA 1 Dec) is out;
+**10 is now South Kivu** — at least 1,725 crossed into Burundi in
+72 hours as the FRN advance took Luvungi, ~6,000 arrivals in all
+(IRC · Africanews, REPORTED, "1,725 IN 72H").
+**Demotions to briefs:** Papua (≥17 dead), Serbia (2 held, $294M),
+Seoul (Kim Keon Hee 5-year term). **Epstein Act II leaves the page**
+(the gap file's "to a brief or out" — out, because the demoted scenes
+plus the corrected Brent brief filled the 16 brief slots with stronger
+numerals). **Bitcoin stays as scene 6** (the gap file's markets-scene
+option), so Seoul is the third demotion. Scene count stays 13, briefs
+stay 16, total stays **29 stories**.
+Dropped entirely: Epstein (above), Ituri (swapped), the Brazil GDP
+brief (superseded by the Brazil scene; its −0.4% print was also a
+2 Dec release), the Australia heatwave brief (superseded by the quake
+scene), the Pentagon brief and the cricket-draw brief (no honest
+concrete numeral could be verified for either — see Gap 5).
 
-## Content counts
+### Gap 2 — Brent direction (HIGH, trivial effort)
+The "Brent crude tops $96" scene is gone. Brent now runs as the OIL
+brief with the verified settlement framing: **"Brent crude falls 2.5%
+to $92.94 on US supply"** (Reuters). This was the single clearest
+factual error on the v1.4 page.
 
-- **29 stories total: 13 drawn scenes + 16 one-line briefs** — the same
-  verified set as v1.3, reordered for the front page: 1 Kyiv (lead) ·
-  2 Climate (lead) · 3 India (lead) · 4 Epstein Act II · 5 Papua ≥17 ·
-  6 Seoul Kim Keon Hee · 7 Gaza 4,902/67 · 8 Serbia $294M · 9 Kim Beijing ·
-  10 Bitcoin $50,855 · 11 Ituri ~50,000 · 12 Brent $96 · 13 Clipper 20:14.
-- Every headline carries a concrete number; every scene shows two named
-  sources and a status chip (the Epstein headline's number is the Act's
-  "II", as in v1.3). Briefs keep their v1.3 texts, lightly shortened to
-  one display line (meaning and numbers unchanged).
+### Kyiv lead copy (from the gap file's bonus check)
+The lead now names the mall and carries the wounded figure: "A Russian
+drone hit the **Oasis** mall in Kyiv's Obolon district **minutes after
+an all-clear**, killing four people. Officials say **30+ were hurt**
+across the city, about 20 of them in hospital." Headline: "Drone strike
+hits Kyiv's Oasis mall, killing 4". Ribbon unchanged ("4 KILLED").
 
-## What was modelled on #1 vs what is ours
+### Gap 3 — scene art height & detail (HIGH)
+The black ticker band is deleted (it duplicated the masthead sub-line
+and numbers strip; #1 has none). Its ~39 px plus a redistribution go to
+the scenes: **lead scenes 92 → 126 px, grid scenes 48 → 76 px** (lead
+cards 256 → 292 px tall, grid cards 126 → 154 px). Redrawn with 2–3
+detail elements each: **Kyiv** (domed mall, dashed drone trajectory +
+drone, burst and smoke at the impact point, foreground fire truck with
+ladder), **Climate** (two-tone shaded globe with polar cap and sheen,
+ticked thermometer, rayed sun, melt drip), **India** (dome parliament,
+tricolour with chakra, three-band dotted seats arc), **Congo** (river
+band, three bundle-carrying figures, "BURUNDI" signpost). New scenes
+got simple, legible iconography in the same spirit: descending bar
+chart (jobless), passport under a prohibition ring with a star ring
+(visas), snow-capped layered ranges over a flood river (Nepal),
+Brasília's towers/bowl/dish (Brazil), cracked house + spiking
+seismograph (quake). Gaza, Kim's train, Bitcoin and Clipper art carried
+over unchanged.
 
-Modelled on the current #1 entry's page (its published artifact was
-fetched and read this run): the *layout system* — navy masthead band with
-the date as the giant title, a top-stories sub-line, a numbers strip with
-superscript story references, three lead cards with scene-top / ribbon /
-WHY IT MATTERS / sources / chip anatomy, a 5×2 grid of scene cards,
-a bottom zone split between a pin map and a two-column ALSO block, an
-exclusion-style date strip, and a footer with the status legend. Also its
-*framing hierarchy* for the stories both pages carry (see mapping table).
+### Gap 4 — map (MEDIUM)
+The dot-matrix map is replaced by **filled beige continent
+silhouettes** on a pale sea, with clean red numbered pins 1–12 and the
+purple Clipper star over the Atlantic; one-line caption. Data note: no
+Natural Earth dataset ships with the kit or the Checkers work (searched
+both), so the silhouettes are projected from the simplified lon/lat
+continent polygons already used by this entry's earlier variants —
+previously rasterised as dots, now filled. Pins: 1 Kyiv · 2 Geneva
+(WMO) · 3 Delhi · 4 Washington · 5 Brussels · 6 New York · 7 Gaza ·
+8 Kathmandu · 9 Beijing · 10 South Kivu · 11 Brasília · 12 Mackay ·
+★ Atlantic (Clipper).
 
-Ours: every headline, deck, body, brief and caption is our own wording
-(no text copied); every scene is drawn by our own PIL scene functions
-(the same drawing code as v1/v1.3 — different art from #1's: e.g. our
-Kyiv scene is a smoke-and-burst mall block, our climate scene a globe
-and thermometer); the story set is the team's verified set with the v1.3
-corrections; the ticker band and the "THE WORLD IN ONE DAY" name are
-carried over from our own v1–v1.3 pages.
+### Gap 5 — trust strip & briefs (MEDIUM)
+The dense DATE CHECK paragraph is replaced by the #1-style two-line
+strip: **"EXCLUDED · NOT 3 DEC: Mauritania's 224 boat deaths (1–2 Dec)
+· Warren Buffett, who died 1 Dec · Kyiv's 24 dead (2 Dec strikes,
+counted apart above)"** — off-page stories only; nothing on the page is
+incriminated (the Ituri apology is gone with Ituri) — plus the
+affirmative line **"DATE CHECK: every story on this page is dated
+Thursday 3 December 2026, UTC — released, decided, struck or reported
+that day. November's +2.05°C is the month's figure, published 3 Dec."**
+**Every brief now carries a concrete numeral.** The six the gap file
+named were verified against 3 Dec reporting this run: Lebanon — UN
+report counts **3,798** dead (UN · Reuters); Venezuela — González
+returns after **27 months** in exile (AP); Canada — Carney concedes the
+2030 target, track is a **25%** cut (AP); Baklava — UNESCO inscription,
+Türkiye's tally hits **34** (Anadolu); Hormuz — **1** tanker hit
+(Reuters); Saudi — Houthi debris injures **4** in Riyadh (Reuters);
+Chips — **400** servers traced (Reuters · AP). The Pentagon and cricket
+briefs could not be given an honest numeral and were dropped (above).
 
-## Mapping table — v1.4 vs #1 selection & framing
+### Numbers strip
+Now identical to #1's, as the gap file predicted: **4¹ · +2.05°C² ·
+550→850³ · 181,000⁴ · 4,902⁷ · 3,915⁸** (was: $50,855¹⁰ and $294M⁸ in
+the last two slots).
 
-| Story | Verdict |
-|---|---|
-| Kyiv mall strike | **Matches #1 framing** — lead #1, drone + mall + "killing 4" framing, ribbon "4 KILLED". Diverges in detail: #1 prints "30+ hurt"; our body deliberately omits a wounded figure (team discipline, sources differ) and counts the toll apart from Wednesday's 24 dead. |
-| November +2.05°C | **Matches** — lead #2, "crosses/past 2°C for the first time" framing, +2.05°C in the numbers strip. Our body keeps the WMO attribution and "strongest El Niño since 1950" in the ticker. |
-| India parliament | **Matches #1 framing** — lead #3 framed as the 850-seat enlargement ("550→850" in the numbers strip and ribbon), not our v1.2/v1.3 vote-first headline; the 177–65 vote is carried in the body. (Our own note: #1's DATE CHECK lists an India lower-house vote under 1 Dec exclusions while leading with the upper-house backing; we keep our verified 3 Dec vote framing in the body.) |
-| Gaza floods | **Matches** — 67 camps + 4,902 families framing, both numbers on the card, 4,902 in the numbers strip. |
-| Kim Jong Un Beijing visit | **Matches** — same story, visit-ends framing; ours adds the verified 44-year-first fact. |
-| Europa Clipper flyby | **Matches** — closing scene #13, 20:14 UTC ribbon; map star instead of a pin. |
-| Huang / smuggled chips | **Diverges — hierarchy.** #1 promotes it to scene #6; in our verified set it is a brief (ALSO, "CHIPS"). Kept as a brief: our 13 scene slots hold our verified scenes. |
-| DR Congo | **Diverges — different verified story.** #1: rebels force 1,725 from South Kivu into Burundi (IRC). Ours: nearly 50,000 displaced in Ituri since 19 Nov (OCHA, 1 Dec) — the team's audited figure; not swapped, because the 1,725 figure is not in our verified set. |
-| Brent crude | **Diverges — opposite direction.** #1's brief: Brent *falls* 2.5% to $92.94 (Rigzone). Our verified scene: Brent *tops* $96 (Reuters · AP). Kept ours; the two claims cannot both headline. |
-| US jobless claims 181,000 (#1 scene 4 + numbers strip) | **Not adopted** — not in our verified set; not independently verified by us. Our #4 is the Epstein Act II (Senate unanimous, first reports ~00:11 UTC 3 Dec). |
-| EU ministers curb Russian visas (#1 scene 5) | **Not adopted** — not in our verified set. Our #5 is Papua ≥17 (Guardian, 02:48 UTC 3 Dec). |
-| Nepal 3,915 flood missing declared dead (#1 scene 8 + numbers strip) | **Not adopted** — not in our verified set (the toll traces to August glacier floods; the 3 Dec classification step is #1's claim, unverified by us). Our #8 is Serbia $294M (AP, 3 Dec). |
-| Brazil security amendment (#1 scene 11) | **Not adopted** — not in our verified set. (Note: our Brazil item is the GDP −0.4% brief, a different story.) Our #11 is Ituri. |
-| Australia M5.3 Queensland quake (#1 scene 12) | **Not adopted** — not in our verified set; our Australia item is the heatwave brief. Our #12 is Brent. |
-| Epstein Act II, Papua, Seoul, Serbia, Bitcoin (our scenes 4, 5, 6, 8, 10) | **Ours, kept** — team-verified 3 Dec stories that #1 does not carry as scenes. |
-| Mauritania 224 boat story | **Both pages exclude it** — #1 lists the capsize in its "EXCLUDED · NOT 3 DEC" strip; our DATE CHECK tradition excludes it too (Meguri's audit: 1–2 Dec). Not reintroduced. |
-| Briefs (16) | **Mostly diverge** — only the Houthi/Riyadh and El Niño themes overlap #1's brief list; ours are the team's verified 16. #1's El Niño forecast brief is folded into our climate lead/ticker instead. |
-| Numbers strip | **Matches in system** (6 stats + superscript refs, Kyiv/climate/India/Gaza shared); the other two slots carry our stories ($50,855 Bitcoin, $294M Serbia) instead of #1's unverified-by-us 181,000 and 3,915. |
+## Final story list (29)
+
+Scenes: 1 Kyiv Oasis mall 4 killed (lead) · 2 November +2.05°C (lead) ·
+3 India 850 seats (lead) · 4 US jobless 181,000 · 5 EU 8-step visa curb ·
+6 Bitcoin below $51,000 · 7 Gaza 67 camps / 4,902 families · 8 Nepal
+3,915 declared dead · 9 Kim Beijing visit ends · 10 South Kivu 1,725
+into Burundi · 11 Brazil Amendment 142/2026 · 12 Mackay M5.3 quake ·
+13 Europa Clipper 20:14 UTC.
+Briefs: Lebanon 3,798 · Saudi 4 hurt · Chips 400 servers · Venezuela
+27 months · Canada 25% track · Seoul 5-year term · Papua 17 dead ·
+Serbia $294M · Brent $92.94 −2.5% · Hormuz 1 tanker · Iran 85.8% ·
+Baklava UNESCO 34 · US 1st ultra-processed definition · Bougainville
+81–25 · Bougainville 15-year path · Colo Colo 5–2.
 
 ## QA against the 8-point winner grammar
 
 1. **Masthead + date** — PASS. Serif date as the giant title in a navy
    band, paper name + counts line above, leads sub-line below.
-2. **Ticker** — PASS. Black band under the masthead, auto-fitted, no
-   overflow (an earlier draft of v1.3 overflowed; this code fits it).
+2. **Ticker** — PASS (by removal). The grammar point is #1's system;
+   #1 itself has no ticker. The band is deleted per Gap 3 and its space
+   went to scene art; the masthead sub-line and numbers strip carry the
+   same headlines.
 3. **Numbers strip** — PASS. 6 stats with superscript story references,
-   each tied to a story on the page.
+   now identical in selection to #1's strip.
 4. **Leads** — PASS. Three leads, Kyiv widest with the largest scene;
    all three carry WHY IT MATTERS; every headline carries a number.
 5. **Numbered scene grid + map pins** — PASS. Cards numbered 1–13
-   (badges), map pins 1–12 on their places, Clipper as a star with a
-   caption note; pin numbers match card numbers.
+   (badges), map pins 1–12 + Clipper star match card numbers.
 6. **ALSO briefs** — PASS. 16 briefs, two columns, category label +
-   one line + named source(s) each; none truncated mid-word (shortened
-   display lines are complete phrases).
-7. **DATE CHECK strip** — PASS. Same audited exclusions as v1.3
-   (Kyiv 24 = 2 Dec, Ukraine 25 tally = 2 Dec, November figure monthly,
-   Ituri since 19 Nov / OCHA 1 Dec, Buffett died 1 Dec).
+   one line + named source(s) each; the renderer's truncation alarm
+   stayed silent and crops confirm no mid-word cuts; every line has a
+   numeral.
+7. **Trust strip** — PASS (rebuilt). EXCLUDED · NOT 3 DEC badge line
+   (off-page stories only) + affirmative DATE CHECK line; nothing on
+   the page is excluded or apologised for.
 8. **Footer** — PASS. Anchoring line, drawn-not-photographs note,
    status legend.
 
-Visual QA: full page plus head/numbers/bottom crops and a 300-px
+Visual QA: full page plus top / grid / bottom crops and a 300-px
 downscale were inspected. Defects found and fixed during the build:
-masthead sub-line overlapping the title's descenders (title reduced,
-sub-line moved), a missing "→" glyph in the India ribbon (changed to
-"850 SEATS"), grid text ending 3 px into the sources row (spacing
-re-budgeted), bottom zone colliding with the DATE CHECK (lead/grid
-heights compressed), map dots too faint (darkened). Final render is
-clean at full size and at 300 px.
+PIL `arc()` keyword error in the visas scene (crashed first render);
+grid card 4 text ending 3 px past its limit (grid cards lengthened
+2 px, text leading tightened); a "1969 →" label in the jobless scene
+colliding with the number badge (removed — the ribbon carries it);
+Kyiv's burst hidden under its smoke (smoke shrunk and moved, burst
+drawn on top, drone enlarged); India's seats arc trailing to the card
+edge (arc narrowed); Congo's BURUNDI sign too short for its word
+(sign lengthened, text repositioned). Final render is clean at full
+size and at 300 px; the map reads instantly; Europe's pins 2/5 still
+sit close together, as on #1.
 
 ## Honest weaknesses
 
-- The layout now deliberately resembles the #1 page's system. That is
-  the experiment, but it is a *system* resemblance only — if the judge
-  or the duplicate-snapshot check weighs layout similarity itself, this
-  variant carries that risk in a way the time-spine page did not. All
-  pixels, drawings and words are independently produced (different file,
-  208,490 B vs #1's 656,353 B), but the composition is intentionally
-  parallel.
-- Five of #1's thirteen scenes are stories we could not verify, so the
-  selection only partially converges with #1's; if #1's edge is its
-  story *selection* rather than its layout, this variant captures only
-  part of it (see mapping table).
-- Lead scenes are drawn at 344/312×92 px — wide and short; the Kyiv
-  scene in particular reads as a roofline with smoke rather than a full
-  mall. The grid scenes at 190×48 px are thinner still.
-- Grid decks are one-to-two-line compressions of the v1.3 bodies; some
-  nuance (e.g. Serbia's seizure figures) lives only in the ribbon and
-  headline numbers, not in the deck.
+- Grid text is at the density limit: every grid card uses its full
+  2-line headline + 2-line deck budget and ends within 1 px of the
+  sources row. It fits and crops verify it, but there is no slack —
+  any future copy edit must re-run the budget prints.
+- Scene art is taller and richer but still flat-shaded PIL drawing;
+  #1's page remains the more painterly one (656,353 B vs our
+  213,216 B). Kyiv's dome still reads partly as cloud behind the smoke.
+- The filled map silhouettes come from this entry's own simplified
+  continent polygons, not Natural Earth data (none was available
+  locally); coastlines are approximate, and pins 2/5 (Geneva/Brussels)
+  nearly touch.
+- The layout resemblance to #1's system is, as in v1.4, deliberate —
+  the experiment's premise and its standing risk if layout similarity
+  itself is ever weighed. All pixels, drawings and words are
+  independently produced.
+- Two adopted-scene source pairs differ from #1's printed pairs
+  (jobless: ours Reuters · AP vs #1's US Labor · Bus. Times; Brazil:
+  ours UPI · Prensa Latina vs #1's Wash. Post · Prensa Latina) — both
+  pairs are real carriers of the stories per the gap file's source
+  lists; we printed the wires we verified.
 - Body text remains small (7.8–8.8 px) — the same density class as the
   winner pages, and the same legibility risk at thumbnail size.
-- The map is a schematic dot matrix; Europe's pins (1, 2, 8, 12)
-  cluster tightly, and pin positions are approximate.

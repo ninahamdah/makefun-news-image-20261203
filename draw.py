@@ -1,16 +1,25 @@
 #!/usr/bin/env python3
-"""Draw Yuri's News Image 3 Dec candidate v1.4: the FRONT PAGE variant.
+"""Draw Yuri's News Image 3 Dec candidate v1.5: the FRONT PAGE, second pass.
 
-One page, 1024x1024, laid out as a classic newspaper front page. The
-layout system (navy masthead band with the date as the giant serif title,
-ticker, numbers strip with superscript story references, three lead cards,
-a 5x2 grid of numbered scene cards with red stat ribbons, pin map + ALSO
-briefs in the bottom zone, DATE CHECK strip, footer) is modelled on the
-current #1 leaderboard entry's page structure. Every story, headline,
-deck and drawing is our own: the team's verified 3 December 2026 story
-set with the v1.3 corrections (Papua per Guardian, Serbia AP numbers,
-DRC ~50,000 OCHA, Epstein not Buffett), framed and ordered the way the
-winning page frames its day.
+One page, 1024x1024, classic newspaper front page (system modelled on
+the current #1 leaderboard entry's page, as in v1.4). v1.5 applies the
+ranked fixes from the v1.4-vs-#1 gap analysis (v14-vs-top1-GAPS.md):
+
+- Selection: the five verified #1 stories join as scenes (US jobless
+  181,000; EU 8-step Russian visa curb; Nepal 3,915 declared dead;
+  Brazil Amendment 142/2026; Australia M5.3 Mackay quake); Ituri is
+  swapped for #1's verified South Kivu item (1,725 into Burundi, IRC).
+  Papua, Serbia and Seoul drop to briefs; Epstein leaves the page.
+- Brent corrected: no longer a scene claiming "tops $96"; it runs as a
+  brief with the verified close — falls 2.5% to $92.94 (Reuters).
+- Kyiv lead names the Oasis mall and carries the 30+ hurt figure.
+- Trust strip: a one-line EXCLUDED · NOT 3 DEC badge line (off-page
+  stories only) plus a short affirmative date-check line.
+- Every brief now carries a concrete numeral.
+- Art: the ticker band is deleted; the freed space goes to taller
+  scenes (leads ~126 px, grid ~76 px); Kyiv, Climate, India and Congo
+  are redrawn with richer multi-element art; the dot-matrix map is
+  replaced by filled continent silhouettes with numbered pins.
 
 Deterministic: pure PIL primitive drawing, fixed data, no randomness
 (the one star field uses a fixed seed), no clock, no network.
@@ -46,6 +55,10 @@ F_SANS_B = f"{FD}/liberation/LiberationSans-Bold.ttf"
 F_SANS_IT = f"{FD}/liberation/LiberationSans-Italic.ttf"
 F_COND_B = f"{FD}/noto/NotoSans-CondensedBold.ttf"
 F_COND = f"{FD}/noto/NotoSans-Condensed.ttf"
+F_SERIF_CB = f"{FD}/noto/NotoSerif-CondensedBold.ttf"
+F_SERIF = f"{FD}/noto/NotoSerifDisplay-Bold.ttf"
+NAVY = (16, 32, 54)
+NAVY2 = (23, 44, 74)
 
 _cache = {}
 def F(path, size):
@@ -107,95 +120,97 @@ def chip(x_right, y, label, color):
     return x_right - w
 
 # ---------------------------------------------------------------- stories
-# (time, kicker, headline, body, sources, chip_label, chip_color, scene, lead)
-STORIES = [
-    ("01:00", "WASHINGTON · CONGRESS",
-     "Senate sends Epstein Files Transparency Act II to Trump",
-     "The Senate passed the Epstein Files Transparency Act II by unanimous consent, sending it to President Trump. The bill lets survivors, states and Congress sue the Justice Department over withheld files; Trump has 10 days to decide.",
-     "AP · REUTERS", "CONFIRMED", BLUE, "files", False),
-    ("03:00", "PAPUA · INDONESIA",
-     "Papua toll reaches at least 17 dead",
-     "At least 17 people were killed across Papua, police told The Guardian, after mobs set fire to homes, shops and vehicles: six died in Jayapura shortly after midnight, and 11 bodies — six of them children — were found among about 40 burned shops in Paniai.",
-     "GUARDIAN · AP", "REPORTED", OCHRE, "papua", False),
-    ("05:00", "SEOUL · SOUTH KOREA",
-     "Court upholds Kim Keon Hee's 5-year term",
-     "South Korea's court upheld the five-year prison term for Kim Keon Hee, the former first lady, making the sentence final. The case ran alongside the turmoil that followed the 2024 martial-law crisis.",
-     "YONHAP · REUTERS", "CONFIRMED", BLUE, "court", False),
-    ("06:00", "KYIV · UKRAINE",
-     "Russian strike hits Kyiv mall, killing 4",
-     "A Russian strike hit a shopping mall in Kyiv's Obolon district in the morning, killing four people. The mall toll is counted apart from Wednesday's 24 dead — see the Date Check below.",
-     "REUTERS · AP", "CONFIRMED", BLUE, "mall", True),
-    ("07:30", "NEW DELHI · INDIA",
-     "India votes 177–65 to expand parliament to 850 seats",
-     "Parliament voted 177–65 to expand the lower house from 550 to 850 seats, its biggest change in decades. Supporters call it overdue representation; opponents warn it rewards population growth.",
-     "PTI · REUTERS", "CONFIRMED", BLUE, "parliament", True),
-    ("09:00", "GENEVA · CLIMATE — WMO",
-     "November breaks +2.05°C as El Niño peaks",
-     "The WMO confirmed November averaged +2.05°C above the pre-industrial baseline — the first single month past +2°C. It ties the peak to the strongest El Niño since 1950, now building in the Pacific.",
-     "WMO · REUTERS", "OFFICIAL", GREEN, "climate", True),
-    ("10:00", "GAZA · AID AND FLOODS",
-     "4,902 Gaza families on aid lists at 67 sites",
-     "Aid registers updated on Thursday count 4,902 families across 67 distribution sites in Gaza. Flooding spread through the tent camps as December rain fell on the strip.",
-     "OCHA · AP", "OFFICIAL", GREEN, "gaza", False),
-    ("11:30", "BELGRADE · SERBIA",
-     "Serbia arrests 2 Russians over $294M crypto laundering",
-     "Serbian police arrested two Russians suspected of running Seva, a crypto platform allegedly used to launder about $294 million, AP reported. The joint operation with Germany began Tuesday; police seized devices, $21,900 in crypto and $22,000 in cash.",
-     "AP · REUTERS", "REPORTED", OCHRE, "crypto", False),
-    ("13:30", "BEIJING · NORTH KOREA",
-     "Kim ends 44-year-first Beijing visit, heads home by train",
-     "Kim Jong Un wrapped up his Beijing visit — the first of its kind in 44 years — and left by train for Pyongyang. North Korean leaders traditionally travel by armoured train, as his father and grandfather did.",
-     "REUTERS · AP", "CONFIRMED", BLUE, "train", False),
-    ("15:00", "NEW YORK · MARKETS",
-     "Bitcoin sinks below $51,000, lowest since August 2024",
-     "Bitcoin fell below $51,000 on Thursday, touching $50,855 on Binance — its lowest since August 2024 — after a U.S. security advisory on post-quantum encryption revived quantum fears. More than $1.4 billion in long positions were liquidated in a day.",
-     "NYT · REUTERS", "CONFIRMED", BLUE, "btc", False),
-    ("16:30", "ITURI · EASTERN DR CONGO",
-     "Fighting displaces nearly 50,000 in Ituri",
-     "Fighting in Ituri province has forced nearly 50,000 people from their homes since 19 November, the UN's OCHA reported. Families are sheltering in schools, churches and makeshift camps as clashes spread across Djugu territory, disrupting the Ebola response.",
-     "OCHA · UN", "REPORTED", OCHRE, "congo", False),
-    ("17:30", "LONDON · MARKETS",
-     "Brent crude tops $96 a barrel",
-     "Brent crude rose above $96 a barrel in London trading on Thursday. The move extends a run of gains as traders weighed supply risks around Hormuz, where a tanker was hit.",
-     "REUTERS · AP", "REPORTED", OCHRE, "brent", False),
-    ("20:14", "DEEP SPACE · NASA",
-     "Europa Clipper skims past Earth at 20:14 UTC",
-     "NASA's Europa Clipper made its Earth flyby at 20:14 UTC, using the planet's gravity to bend its path toward Jupiter. Launched in October 2024, it is due at Jupiter in 2030 to study the ocean moon Europa.",
-     "NASA · AP", "TONIGHT", PURPLE, "clipper", False),
+# Page order 1..13. Leads (1-3) carry body + why; grid cards carry deck.
+# Content: the team's verified set with the v1.3 corrections, plus the
+# five gap-verified #1 stories (see BUILD-REPORT.md for sources).
+PAGE = [
+    dict(n=1, scene="mall", kick="UKRAINE · WAR", ribbon="4 KILLED",
+         head="Drone strike hits Kyiv's Oasis mall, killing 4",
+         body="A Russian drone hit the Oasis mall in Kyiv's Obolon district minutes after an all-clear, killing four people. Officials say 30+ were hurt across the city, about 20 of them in hospital. The toll is counted apart from Wednesday's 24 dead.",
+         why="WHY IT MATTERS: a mall strike in the morning widens the war's civilian toll.",
+         srcs="REUTERS · AP", chip="CONFIRMED", chipcol=BLUE),
+    dict(n=2, scene="climate", kick="GLOBAL · CLIMATE", ribbon="+2.05°C",
+         head="November averages +2.05°C — first month past 2°C",
+         body="The WMO confirmed November averaged +2.05°C above the pre-industrial baseline — the first single month past +2°C. It ties the peak to the strongest El Niño since 1950, now building in the Pacific.",
+         why="WHY IT MATTERS: a first month past +2°C is the climate signal of the year.",
+         srcs="WMO · REUTERS", chip="OFFICIAL", chipcol=GREEN),
+    dict(n=3, scene="parliament", kick="INDIA · PARLIAMENT", ribbon="850 SEATS",
+         head="India votes to grow parliament to 850 seats",
+         body="Parliament voted 177–65 to expand the lower house from 550 to 850 seats, its biggest change in decades. Supporters call it overdue representation; opponents warn it rewards population growth.",
+         why="WHY IT MATTERS: 850 seats redraws who speaks for 1.4 billion people.",
+         srcs="PTI · REUTERS", chip="CONFIRMED", chipcol=BLUE),
+    dict(n=4, scene="jobless", kick="WASHINGTON · JOBS", ribbon="SINCE 1969",
+         head="US jobless claims fall to lowest since 1969",
+         deck="Initial claims fell 10,000 to 181,000 in the week to 28 Nov; the 4-week average is 194,000.",
+         srcs="REUTERS · AP", chip="OFFICIAL", chipcol=GREEN),
+    dict(n=5, scene="visas", kick="BRUSSELS · EUROPE", ribbon="8 STEPS",
+         head="EU agrees 8 steps to curb Russian visas",
+         deck="Eight commitments agreed in Brussels cut non-essential Russian travel to a minimum.",
+         srcs="EU COUNCIL · EURONEWS", chip="OFFICIAL", chipcol=GREEN),
+    dict(n=6, scene="btc", kick="NEW YORK · MARKETS", ribbon="BELOW $51,000",
+         head="Bitcoin sinks below $51,000, lowest since Aug 2024",
+         deck="Bitcoin touched $50,855 on Binance; $1.4B in long positions were liquidated.",
+         srcs="NYT · REUTERS", chip="CONFIRMED", chipcol=BLUE),
+    dict(n=7, scene="gaza", kick="GAZA · HUMANITARIAN", ribbon="4,902 FAMILIES",
+         head="Winter storm floods 67 Gaza tent camps",
+         deck="Heavy rain swamped displaced shelters, hitting 4,902 families at 67 sites.",
+         srcs="OCHA · AP", chip="OFFICIAL", chipcol=GREEN),
+    dict(n=8, scene="nepal", kick="KATHMANDU · NEPAL", ribbon="3,915 DEAD",
+         head="Nepal declares 3,915 flood missing dead",
+         deck="3,292 Nepalis and 623 foreigners from 19 countries; 1,370 are still missing.",
+         srcs="CNN · REUTERS", chip="CONFIRMED", chipcol=BLUE),
+    dict(n=9, scene="train", kick="BEIJING · NORTH KOREA", ribbon="VISIT ENDS",
+         head="Kim ends 44-year-first Beijing visit",
+         deck="Kim tours Beijing, then boards his armoured train home to Pyongyang.",
+         srcs="REUTERS · AP", chip="CONFIRMED", chipcol=BLUE),
+    dict(n=10, scene="congo", kick="SOUTH KIVU · DR CONGO", ribbon="1,725 IN 72H",
+         head="1,725 flee South Kivu into Burundi in 72 hours",
+         deck="The FRN advance took Luvungi on 30 Nov; Burundi counts ~6,000 arrivals in all.",
+         srcs="IRC · AFRICANEWS", chip="REPORTED", chipcol=OCHRE),
+    dict(n=11, scene="brazil", kick="BRASÍLIA · BRAZIL", ribbon="ENACTED",
+         head="Congress enacts security Amendment 142/2026",
+         deck="Amendment 142/2026 writes the SUSP system into the constitution, curbing gang bosses.",
+         srcs="UPI · PRENSA LATINA", chip="OFFICIAL", chipcol=GREEN),
+    dict(n=12, scene="quake", kick="QUEENSLAND · AUSTRALIA", ribbon="M5.3 QUAKE",
+         head="M5.3 quake off Mackay felt along 1,100 km",
+         deck="497 felt reports from Townsville to Gladstone; no tsunami threat, officials say.",
+         srcs="GEOSCIENCE AUS · ABC", chip="OFFICIAL", chipcol=GREEN),
+    dict(n=13, scene="clipper", kick="SPACE · NASA", ribbon="20:14 UTC",
+         head="Europa Clipper flies past Earth at 20:14 UTC",
+         deck="Clipper bent its path toward Jupiter at 20:14 UTC; it arrives in 2030.",
+         srcs="NASA · AP", chip="TONIGHT", chipcol=PURPLE),
 ]
 
-WHY = {
-    3: "WHY IT MATTERS: a mall strike in the morning widens the war's civilian toll.",
-    4: "WHY IT MATTERS: 850 seats redraws who speaks for 1.4 billion people.",
-    5: "WHY IT MATTERS: a first month past +2°C is the climate signal of the year.",
-}
-
+# (category, text, sources) — every line carries a concrete numeral.
 BRIEFS = [
-    ("UN investigators charge war crimes in Lebanon", "UN · REUTERS"),
-    ("Pentagon: China tested a space weapon in orbit", "REUTERS · AP"),
-    ("Debris from a Houthi missile falls in central Riyadh", "REUTERS"),
-    ("Nvidia chief Huang says chips were smuggled into China", "REUTERS · AP"),
-    ("Bougainville assembly votes 81–25", "PINA"),
-    ("González returns to Venezuela from exile", "AP"),
-    ("Carney unveils Canada's new climate target in Ottawa", "AP"),
-    ("Baklava joins UNESCO's intangible heritage list", "ANADOLU"),
-    ("Brazil GDP falls 0.4% — first quarterly drop since 2021", "REUTERS"),
-    ("US sets first federal definition of ultra-processed food", "AP"),
-    ("Marape offers Bougainville a 15-year path to self-rule", "PINA"),
-    ("Tanker hit near the Strait of Hormuz", "REUTERS"),
-    ("Iran inflation reaches 85.8% as blockade looms", "REUTERS"),
-    ("Extreme heatwave grips eastern Australia", "ABC · REUTERS"),
-    ("India v New Zealand Test ends in a draw", "REUTERS"),
-    ("Colo Colo rout O'Higgins 5–2 in Chile's league", "REUTERS"),
+    ("LEBANON", "UN report counts 3,798 dead in Lebanon war", "UN · REUTERS"),
+    ("SAUDI", "Houthi missile debris injures 4 in Riyadh", "REUTERS"),
+    ("CHIPS", "Huang admits chip smuggling; 400 servers traced", "REUTERS · AP"),
+    ("VENEZUELA", "González returns after 27 months in exile", "AP"),
+    ("CANADA", "Carney concedes 2030 target; track is a 25% cut", "AP"),
+    ("SEOUL", "Court upholds Kim Keon Hee's 5-year term", "YONHAP · REUTERS"),
+    ("PAPUA", "Papua unrest toll reaches at least 17 dead", "GUARDIAN · AP"),
+    ("SERBIA", "Serbia arrests 2 Russians in $294M crypto case", "AP · REUTERS"),
+    ("OIL", "Brent crude falls 2.5% to $92.94 on US supply", "REUTERS"),
+    ("HORMUZ", "1 tanker hit near the Strait of Hormuz", "REUTERS"),
+    ("IRAN", "Iran inflation reaches 85.8% as blockade looms", "REUTERS"),
+    ("UNESCO", "Baklava joins UNESCO list; Türkiye's tally hits 34", "ANADOLU"),
+    ("US POLICY", "US sets 1st federal ultra-processed food definition", "AP"),
+    ("PACIFIC", "Bougainville assembly votes 81–25", "PINA"),
+    ("PACIFIC", "Marape offers Bougainville a 15-year path", "PINA"),
+    ("CHILE", "Colo Colo rout O'Higgins 5–2 in Chile", "REUTERS"),
 ]
 
-NUMBERS = [
-    ("4", "killed in the Kyiv mall strike"),
-    ("+2.05°C", "November's anomaly — a record"),
-    ("850", "seats in India's expanded house"),
-    ("$50,855", "Bitcoin's Thursday low"),
-    ("4,902", "Gaza families on aid lists"),
-    ("$294M", "Serbia crypto case"),
-]
+NUMS15 = [("4", "1", "killed in Kyiv mall drone strike"),
+          ("+2.05°C", "2", "November global heat above pre-industrial"),
+          ("550→850", "3", "seats in India's enlarged lower house"),
+          ("181,000", "4", "US jobless claims — lowest since 1969"),
+          ("4,902", "7", "Gaza families hit by winter flooding"),
+          ("3,915", "8", "Nepal flood missing declared dead")]
+
+PINS15 = {1: (30, 50), 2: (6, 46), 3: (77, 28), 4: (-77, 39), 5: (4, 50),
+          6: (-74, 41), 7: (34, 31), 8: (84, 28), 9: (116, 40),
+          10: (29, -3), 11: (-48, -16), 12: (149, -21)}
 
 # ---------------------------------------------------------------- scenes
 def _box(x, y, w, h):
@@ -203,91 +218,246 @@ def _box(x, y, w, h):
     def Y(v): return y + v * h
     return X, Y
 
-def sc_boat(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(24, 42, 74))
-    dr.ellipse([X(.68), Y(.08), X(.86), Y(.30)], fill=(238, 232, 205))  # moon
-    dr.polygon([(X(.18), Y(.58)), (X(.78), Y(.58)), (X(.68), Y(.76)), (X(.28), Y(.76))], fill=(198, 84, 52))  # hull
-    dr.rectangle([X(.40), Y(.42), X(.56), Y(.58)], fill=(222, 214, 196))  # cabin
-    dr.line([X(.48), Y(.20), X(.48), Y(.42)], fill=(222, 214, 196), width=2)
-    for i, yy in enumerate((.82, .90)):
-        for j in range(4):
-            xx = .08 + j * .24 + (i % 2) * .08
-            dr.arc([X(xx), Y(yy - .05), X(xx + .16), Y(yy + .05)], 180, 360, fill=(110, 164, 205), width=2)
-
-def sc_papua(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(38, 36, 44))  # night sky
-    for ex, ey in ((.22, .12), (.55, .08), (.80, .14)):  # smoke
-        dr.ellipse([X(ex - .10), Y(ey - .06), X(ex + .10), Y(ey + .06)], fill=(90, 88, 96))
-    dr.rectangle([X(0), Y(.88), X(1), Y(1)], fill=(20, 18, 24))  # ground
-    dr.rectangle([X(.06), Y(.42), X(.38), Y(.88)], fill=(24, 24, 30))  # building
-    dr.rectangle([X(.52), Y(.34), X(.94), Y(.88)], fill=(28, 26, 34))  # building
-    for bx, by in ((.12, .52), (.24, .52), (.60, .44), (.74, .44), (.86, .56)):  # lit windows
-        dr.rectangle([X(bx), Y(by), X(bx + .06), Y(by + .08)], fill=(240, 176, 60))
-    for fx, fh in ((.16, .30), (.34, .22), (.66, .28), (.86, .20)):  # flames
-        dr.polygon([(X(fx - .07), Y(.88)), (X(fx), Y(.88 - fh)), (X(fx + .07), Y(.88))], fill=(232, 110, 40))
-        dr.polygon([(X(fx - .035), Y(.88)), (X(fx), Y(.88 - fh * .55)), (X(fx + .035), Y(.88))], fill=(245, 200, 80))
-
-def sc_court(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(216, 208, 192))
-    dr.polygon([(X(.08), Y(.34)), (X(.50), Y(.12)), (X(.92), Y(.34))], fill=(120, 108, 88))
-    dr.rectangle([X(.10), Y(.36), X(.90), Y(.42)], fill=(140, 128, 104))
-    for xx in (.16, .38, .60, .78):
-        dr.rectangle([X(xx), Y(.44), X(xx + .09), Y(.80)], fill=(238, 232, 218))
-    dr.rectangle([X(.08), Y(.82), X(.92), Y(.88)], fill=(140, 128, 104))
-    dr.rectangle([X(.05), Y(.90), X(.95), Y(.96)], fill=(120, 108, 88))
-
 def sc_mall(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(168, 188, 205))
-    dr.rectangle([X(.08), Y(.30), X(.80), Y(.92)], fill=(226, 222, 214))
-    for r in range(3):
-        for c in range(4):
-            dr.rectangle([X(.13 + c * .16), Y(.38 + r * .17), X(.24 + c * .16), Y(.50 + r * .17)], fill=(96, 140, 175))
-    dr.rectangle([X(.08), Y(.30), X(.80), Y(.37)], fill=(90, 92, 98))
-    for ex, ey in ((.58, .10), (.68, .16), (.50, .18)):  # smoke
-        dr.ellipse([X(ex - .09), Y(ey - .07), X(ex + .09), Y(ey + .07)], fill=(105, 105, 108))
-    pts = []  # burst
+    """Kyiv Oasis mall — redrawn: domed mall, dashed drone path, fire truck."""
     import math
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(172, 192, 208))
+    dr.rectangle([x, Y(.72), x + w, y + h], fill=(148, 152, 148))  # street
+    # mall block with dome
+    dr.rectangle([X(.06), Y(.34), X(.66), Y(.74)], fill=(228, 224, 214))
+    dr.rectangle([X(.06), Y(.34), X(.66), Y(.40)], fill=(88, 90, 96))
+    dr.pieslice([X(.22), Y(.10), X(.50), Y(.42)], 180, 360, fill=(120, 150, 175))
+    dr.pieslice([X(.22), Y(.13), X(.50), Y(.42)], 180, 360, fill=(150, 178, 200))
+    for r in range(2):
+        for c in range(5):
+            dr.rectangle([X(.10 + c * .105), Y(.46 + r * .13), X(.185 + c * .105), Y(.56 + r * .13)],
+                         fill=(96, 140, 175))
+    dr.rectangle([X(.28), Y(.62), X(.44), Y(.74)], fill=(70, 96, 120))  # entrance
+    # dashed drone trajectory from top-right to the mall roof
+    pts = []
+    for i in range(21):
+        t = i / 20
+        px = .94 - .52 * t
+        py = .06 + .26 * t + .05 * math.sin(t * 5.2)
+        pts.append((X(px), Y(py)))
+    for i in range(0, 20, 2):
+        dr.line([pts[i], pts[i + 1]], fill=DARKRED, width=2)
+    dx, dy = pts[0]
+    dr.rectangle([dx - 8, dy - 3.5, dx + 8, dy + 3.5], fill=INK)  # drone
+    dr.line([dx - 12, dy - 7, dx + 12, dy - 7], fill=INK, width=2)
+    dr.line([dx - 12, dy + 7, dx + 12, dy + 7], fill=INK, width=2)
+    # smoke first, then the burst on top of it at the impact point
+    for ex, ey in ((.56, .11), (.63, .16)):
+        dr.ellipse([X(ex - .045), Y(ey - .04), X(ex + .045), Y(ey + .04)], fill=(105, 105, 108))
+    bx, by = X(.40), Y(.29)
+    star = []
     for i in range(10):
         ang = i * math.pi / 5
-        rr = .085 if i % 2 == 0 else .038
-        pts.append((X(.30 + rr * math.cos(ang) * 1.6), Y(.16 + rr * math.sin(ang))))
-    dr.polygon(pts, fill=(240, 176, 60))
-    dr.rectangle([X(.855), Y(.10), X(.925), Y(.16)], fill=INK)  # drone
-    for dx in (-.02, .09):
-        dr.line([X(.89 + dx - .03), Y(.085), X(.89 + dx + .03), Y(.085)], fill=INK, width=2)
-
-def sc_parliament(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(238, 226, 200))
-    dr.pieslice([X(.28), Y(.06), X(.72), Y(.62)], 180, 360, fill=(178, 92, 56))  # dome
-    dr.rectangle([X(.485), Y(.02), X(.515), Y(.10)], fill=(120, 90, 60))
-    dr.rectangle([X(.14), Y(.56), X(.86), Y(.64)], fill=(196, 160, 110))
-    for xx in (.18, .32, .46, .60, .74):
-        dr.rectangle([X(xx), Y(.64), X(xx + .07), Y(.88)], fill=(214, 182, 128))
-    dr.rectangle([X(.10), Y(.88), X(.90), Y(.95)], fill=(178, 140, 92))
-    dr.rectangle([X(.03), Y(.08), X(.13), Y(.17)], fill=(233, 126, 54))  # flag
-    dr.rectangle([X(.03), Y(.17), X(.13), Y(.26)], fill=(250, 248, 244))
-    dr.rectangle([X(.03), Y(.26), X(.13), Y(.35)], fill=(62, 140, 66))
-    dr.line([X(.03), Y(.06), X(.03), Y(.40)], fill=INK2, width=2)
+        rr = (11 if i % 2 == 0 else 5) / max(w, 1) * 2.4
+        star.append((bx + rr * w * math.cos(ang) * .42, by + rr * h * math.sin(ang)))
+    dr.polygon(star, fill=(240, 176, 60))
+    dr.ellipse([bx - 3, by - 3, bx + 3, by + 3], fill=(232, 110, 40))
+    # fire truck foreground
+    dr.rectangle([X(.70), Y(.58), X(.97), Y(.72)], fill=(178, 40, 44))
+    dr.rectangle([X(.70), Y(.58), X(.97), Y(.63)], fill=(205, 70, 66))
+    dr.rectangle([X(.885), Y(.485), X(.97), Y(.58)], fill=(178, 40, 44))  # cab
+    dr.rectangle([X(.895), Y(.50), X(.945), Y(.565)], fill=(200, 224, 238))
+    for i in range(4):  # ladder
+        dr.line([X(.715 + i * .05), Y(.575), X(.755 + i * .05), Y(.50)], fill=(225, 225, 220), width=2)
+    for wx in (.755, .915):
+        dr.ellipse([X(wx - .032), Y(.685), X(wx + .032), Y(.745)], fill=INK)
+        dr.ellipse([X(wx - .014), Y(.703), X(wx + .014), Y(.727)], fill=(200, 200, 200))
 
 def sc_climate(x, y, w, h):
+    """Climate — redrawn: shaded globe, ticks thermometer, sun, melt drip."""
+    import math
     X, Y = _box(x, y, w, h)
     dr.rectangle([x, y, x + w, y + h], fill=(250, 236, 205))
-    dr.ellipse([X(.06), Y(.10), X(.62), Y(.86)], fill=(86, 140, 190))  # globe
-    dr.polygon([(X(.14), Y(.30)), (X(.30), Y(.22)), (X(.34), Y(.38)), (X(.20), Y(.46))], fill=(96, 160, 96))
-    dr.polygon([(X(.36), Y(.56)), (X(.52), Y(.52)), (X(.54), Y(.70)), (X(.40), Y(.76))], fill=(96, 160, 96))
-    dr.rectangle([X(.74), Y(.12), X(.82), Y(.66)], outline=INK2, width=3)  # thermometer tube
-    dr.rectangle([X(.755), Y(.30), X(.805), Y(.66)], fill=RED)
-    dr.ellipse([X(.685), Y(.60), X(.875), Y(.94)], fill=RED)
-    dr.ellipse([X(.715), Y(.65), X(.845), Y(.90)], fill=(205, 60, 60))
-    for i in range(5):  # sun rays
-        import math
-        a = i * 1.256
-        dr.line([X(.90 + .05 * math.cos(a)), Y(.14 + .05 * math.sin(a)), X(.90 + .10 * math.cos(a)), Y(.14 + .10 * math.sin(a))], fill=(230, 150, 40), width=2)
+    # globe with two-tone continents and shading
+    dr.ellipse([X(.04), Y(.06), X(.60), Y(.94)], fill=(86, 140, 190))
+    dr.ellipse([X(.04), Y(.06), X(.60), Y(.94)], outline=(60, 105, 150), width=2)
+    dr.polygon([(X(.13), Y(.26)), (X(.30), Y(.17)), (X(.36), Y(.30)), (X(.28), Y(.42)), (X(.16), Y(.40))], fill=(96, 160, 96))
+    dr.polygon([(X(.22), Y(.50)), (X(.33), Y(.47)), (X(.35), Y(.66)), (X(.25), Y(.74))], fill=(76, 138, 80))
+    dr.polygon([(X(.40), Y(.24)), (X(.55), Y(.22)), (X(.57), Y(.38)), (X(.45), Y(.44)), (X(.39), Y(.34))], fill=(96, 160, 96))
+    dr.polygon([(X(.44), Y(.52)), (X(.54), Y(.54)), (X(.52), Y(.68)), (X(.43), Y(.62))], fill=(120, 172, 100))
+    dr.pieslice([X(.13), Y(.045), X(.51), Y(.30)], 180, 360, fill=(240, 246, 250))  # polar cap
+    dr.arc([X(.06), Y(.08), X(.58), Y(.92)], 100, 250, fill=(150, 195, 230), width=3)  # sheen
+    # melt drip under globe
+    dr.polygon([(X(.30), Y(.94)), (X(.325), Y(.94)), (X(.312), Y(1.0))], fill=(86, 140, 190))
+    # thermometer with scale ticks
+    dr.rectangle([X(.755), Y(.08), X(.825), Y(.64)], outline=INK2, width=3)
+    dr.rectangle([X(.768), Y(.22), X(.812), Y(.64)], fill=RED)
+    for i in range(4):
+        yy = .16 + i * .11
+        dr.line([X(.825), Y(yy), X(.855), Y(yy)], fill=INK2, width=2)
+    dr.ellipse([X(.70), Y(.58), X(.88), Y(.95)], fill=RED)
+    dr.ellipse([X(.725), Y(.63), X(.855), Y(.90)], fill=(215, 70, 70))
+    # sun with rays
+    dr.ellipse([X(.885), Y(.03), X(.975), Y(.20)], fill=(245, 190, 70))
+    for i in range(8):
+        a = i * math.pi / 4
+        dr.line([X(.93 + .055 * math.cos(a)), Y(.115 + .10 * math.sin(a)),
+                 X(.93 + .085 * math.cos(a)), Y(.115 + .155 * math.sin(a))], fill=(230, 150, 40), width=2)
+
+def sc_parliament(x, y, w, h):
+    """India — redrawn: parliament, tricolour, dotted seats arc."""
+    import math
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(238, 226, 200))
+    # parliament building
+    dr.pieslice([X(.10), Y(.02), X(.46), Y(.52)], 180, 360, fill=(178, 92, 56))
+    dr.pieslice([X(.13), Y(.06), X(.43), Y(.52)], 180, 360, fill=(196, 112, 70))
+    dr.rectangle([X(.265), Y(.0), X(.295), Y(.06)], fill=(120, 90, 60))
+    dr.rectangle([X(.05), Y(.44), X(.52), Y(.52)], fill=(196, 160, 110))
+    for xx in (.08, .19, .30, .41):
+        dr.rectangle([X(xx), Y(.52), X(xx + .06), Y(.74)], fill=(214, 182, 128))
+    dr.rectangle([X(.03), Y(.74), X(.54), Y(.80)], fill=(178, 140, 92))
+    # flagpole + tricolour
+    dr.line([X(.70), Y(.04), X(.70), Y(.56)], fill=INK2, width=2)
+    dr.rectangle([X(.70), Y(.05), X(.94), Y(.135)], fill=(233, 126, 54))
+    dr.rectangle([X(.70), Y(.135), X(.94), Y(.22)], fill=(250, 248, 244))
+    dr.rectangle([X(.70), Y(.22), X(.94), Y(.305)], fill=(62, 140, 66))
+    dr.ellipse([X(.795), Y(.155), X(.845), Y(.205)], outline=(40, 60, 140), width=1)
+    # dotted seats arc (three colour bands)
+    cols = [(233, 126, 54), (240, 236, 228), (62, 140, 66)]
+    for band in range(3):
+        r = .26 + band * .075
+        for i in range(15):
+            a = math.pi * (0.08 + 0.84 * i / 14)
+            cx = .57 + r * math.cos(a) * .88
+            cy = .62 + r * math.sin(a) * .52
+            dr.ellipse([X(cx - .016), Y(cy - .028), X(cx + .016), Y(cy + .028)], fill=cols[band])
+
+def sc_jobless(x, y, w, h):
+    """US jobless claims — falling bar chart with dashed trend arrow."""
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(244, 246, 248))
+    for i in range(3):  # gridlines
+        yy = .18 + i * .22
+        dr.line([X(.10), Y(yy), X(.94), Y(yy)], fill=(205, 212, 220), width=1)
+    dr.line([X(.10), Y(.08), X(.10), Y(.86)], fill=INK2, width=2)  # axis
+    dr.line([X(.10), Y(.86), X(.94), Y(.86)], fill=INK2, width=2)
+    heights = [.62, .54, .47, .38, .26]
+    for i, hh in enumerate(heights):
+        bx = .16 + i * .155
+        dr.rectangle([X(bx), Y(.86 - hh), X(bx + .105), Y(.86)], fill=(70, 110, 165))
+        dr.rectangle([X(bx), Y(.86 - hh), X(bx + .105), Y(.86 - hh + .045)], fill=(110, 150, 200))
+    tops = [(X(.16 + i * .155 + .05), Y(.86 - heights[i])) for i in range(5)]
+    for i in range(4):  # dashed trend over the bar tops
+        x1, y1 = tops[i]
+        x2, y2 = tops[i + 1]
+        for t in (0.0, .35, .7):
+            dr.line([(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t),
+                     (x1 + (x2 - x1) * (t + .18), y1 + (y2 - y1) * (t + .18))], fill=RED, width=3)
+    ax, ay = tops[-1]
+    dr.polygon([(ax + 4, ay - 2), (ax + 16, ay + 3), (ax + 3, ay + 9)], fill=RED)
+
+def sc_visas(x, y, w, h):
+    """EU visa curb — passport under a prohibition ring, ring of stars."""
+    import math
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(38, 54, 96))
+    for i in range(10):  # ring of gold stars (dots)
+        a = i * math.pi * 2 / 10 - math.pi / 2
+        cx, cy = .5 + .40 * math.cos(a), .48 + .40 * math.sin(a)
+        dr.ellipse([X(cx - .018), Y(cy - .032), X(cx + .018), Y(cy + .032)], fill=(240, 200, 80))
+    # passport booklet
+    dr.rounded_rectangle([X(.30), Y(.16), X(.66), Y(.86)], 5, fill=(24, 38, 92), outline=(240, 200, 80), width=2)
+    dr.ellipse([X(.415), Y(.26), X(.545), Y(.50)], outline=(240, 200, 80), width=2)
+    dr.arc([X(.415), Y(.30), X(.545), Y(.54)], 0, 360, fill=(240, 200, 80), width=1)
+    dr.line([X(.44), Y(.38), X(.52), Y(.38)], fill=(240, 200, 80), width=1)
+    for yy in (.62, .70):
+        dr.line([X(.38), Y(yy), X(.58), Y(yy)], fill=(200, 210, 235), width=2)
+    # prohibition ring + slash
+    dr.ellipse([X(.56), Y(.44), X(.90), Y(.90)], outline=RED, width=5)
+    dr.line([X(.615), Y(.815), X(.845), Y(.525)], fill=RED, width=5)
+
+def sc_nepal(x, y, w, h):
+    """Nepal — layered ranges with snow caps, flood river, slope houses."""
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(206, 224, 236))
+    dr.polygon([(X(0), Y(.55)), (X(.22), Y(.18)), (X(.40), Y(.48)), (X(.58), Y(.12)), (X(.78), Y(.44)), (X(1), Y(.28)), (X(1), Y(.62)), (X(0), Y(.62))],
+               fill=(168, 182, 198))  # back range
+    for px, py, s in ((.22, .18, .10), (.58, .12, .12), (1.0, .28, .08)):
+        dr.polygon([(X(px - s), Y(py + s * 1.1)), (X(px), Y(py)), (X(px + s), Y(py + s * 1.1)),
+                    (X(px + s * .35), Y(py + s * .8)), (X(px), Y(py + s * 1.05)), (X(px - s * .35), Y(py + s * .8))],
+                   fill=(248, 250, 252))
+    dr.polygon([(X(0), Y(.78)), (X(.30), Y(.44)), (X(.52), Y(.72)), (X(.74), Y(.40)), (X(1), Y(.66)), (X(1), Y(.86)), (X(0), Y(.86))],
+               fill=(110, 128, 148))  # front range
+    for px, py, s in ((.30, .44, .075), (.74, .40, .085)):
+        dr.polygon([(X(px - s), Y(py + s * 1.1)), (X(px), Y(py)), (X(px + s), Y(py + s * 1.1)),
+                    (X(px + s * .35), Y(py + s * .8)), (X(px), Y(py + s * 1.05)), (X(px - s * .35), Y(py + s * .8))],
+                   fill=(240, 244, 248))
+    dr.rectangle([X(0), Y(.86), X(1), Y(1)], fill=(96, 140, 190))  # flood river
+    for i in range(3):
+        dr.arc([X(.06 + i * .3), Y(.885), X(.30 + i * .3), Y(.965)], 0, 180, fill=(215, 232, 244), width=2)
+    for hx, hy in ((.10, .66), (.84, .60)):  # slope houses
+        dr.rectangle([X(hx), Y(hy), X(hx + .09), Y(hy + .10)], fill=(238, 232, 218))
+        dr.polygon([(X(hx - .015), Y(hy)), (X(hx + .045), Y(hy - .055)), (X(hx + .105), Y(hy))], fill=(163, 32, 38))
+
+def sc_brazil(x, y, w, h):
+    """Brasília — Congress towers with bowl and dish, lawn, flag colours."""
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(176, 208, 232))
+    dr.rectangle([X(0), Y(.78), X(1), Y(1)], fill=(96, 158, 92))  # lawn
+    dr.rectangle([X(.44), Y(.14), X(.505), Y(.78)], fill=(232, 230, 224))  # tower L
+    dr.rectangle([X(.515), Y(.14), X(.58), Y(.78)], fill=(214, 212, 204))  # tower R
+    for i in range(6):
+        yy = .20 + i * .09
+        dr.line([X(.44), Y(yy), X(.58), Y(yy)], fill=(150, 155, 150), width=1)
+    dr.pieslice([X(.10), Y(.52), X(.40), Y(.86)], 0, 180, fill=(232, 230, 224))  # bowl (senate)
+    dr.pieslice([X(.62), Y(.48), X(.92), Y(.80)], 180, 360, fill=(232, 230, 224))  # dish (chamber)
+    dr.rectangle([X(.06), Y(.76), X(.96), Y(.80)], fill=(200, 198, 190))  # platform
+    dr.rectangle([X(.045), Y(.06), X(.135), Y(.115)], fill=(62, 140, 66))  # flag
+    dr.rectangle([X(.045), Y(.115), X(.135), Y(.17)], fill=(245, 205, 60))
+    dr.line([X(.045), Y(.04), X(.045), Y(.22)], fill=INK2, width=2)
+
+def sc_quake(x, y, w, h):
+    """Queensland quake — cracked house, seismograph with a spiking trace."""
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(240, 232, 208))
+    dr.rectangle([X(0), Y(.80), X(1), Y(1)], fill=(196, 168, 120))  # ground
+    dr.line([X(.02), Y(.80), X(.30), Y(.80), X(.36), Y(.87), X(.43), Y(.80), X(.98), Y(.80)], fill=(120, 92, 60), width=3)  # crack
+    # house
+    dr.rectangle([X(.06), Y(.46), X(.36), Y(.80)], fill=(238, 232, 218))
+    dr.polygon([(X(.03), Y(.46)), (X(.21), Y(.28)), (X(.39), Y(.46))], fill=(163, 32, 38))
+    dr.rectangle([X(.17), Y(.62), X(.25), Y(.80)], fill=(120, 90, 60))
+    dr.line([X(.10), Y(.50), X(.15), Y(.58), X(.11), Y(.66), X(.16), Y(.74)], fill=INK, width=2)  # wall crack
+    # seismograph drum + trace
+    dr.rectangle([X(.52), Y(.30), X(.96), Y(.74)], fill=(250, 248, 242), outline=INK2, width=2)
+    trace = [(.54, .52), (.60, .52), (.63, .50), (.66, .54), (.69, .36), (.72, .68),
+             (.75, .30), (.78, .62), (.81, .50), (.85, .52), (.90, .51), (.94, .52)]
+    dr.line([(X(a), Y(b)) for a, b in trace], fill=RED, width=2)
+    dr.line([X(.90), Y(.30), X(.90), Y(.40)], fill=INK2, width=2)  # needle arm
+    dr.rectangle([X(.52), Y(.74), X(.96), Y(.80)], fill=(150, 140, 120))
+    dr.ellipse([X(.86), Y(.08), X(.95), Y(.20)], fill=(242, 178, 80))  # sun
+
+def sc_congo(x, y, w, h):
+    """South Kivu crossing — redrawn: river, figures with bundles, signpost."""
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(240, 224, 188))
+    dr.ellipse([X(.80), Y(.05), X(.95), Y(.24)], fill=(242, 178, 80))  # sun
+    dr.polygon([(X(0), Y(.52)), (X(.34), Y(.28)), (X(.62), Y(.52))], fill=(140, 156, 110))
+    dr.polygon([(X(.42), Y(.52)), (X(.72), Y(.32)), (X(1), Y(.52))], fill=(116, 138, 96))
+    dr.rectangle([X(0), Y(.52), X(1), Y(.70)], fill=(96, 140, 190))  # river
+    for i in range(4):
+        dr.arc([X(.05 + i * .24), Y(.56), X(.22 + i * .24), Y(.64)], 0, 180, fill=(215, 232, 244), width=2)
+    dr.rectangle([X(0), Y(.70), X(1), Y(1)], fill=(214, 188, 138))  # far bank path
+    def figure(cx, cy, s, col):
+        dr.ellipse([X(cx - .02 * s), Y(cy - .16 * s), X(cx + .02 * s), Y(cy - .12 * s)], fill=(70, 52, 40))
+        dr.line([X(cx), Y(cy - .12 * s), X(cx), Y(cy + .02 * s)], fill=col, width=3)
+        dr.line([X(cx), Y(cy + .02 * s), X(cx - .035 * s), Y(cy + .14 * s)], fill=col, width=2)
+        dr.line([X(cx), Y(cy + .02 * s), X(cx + .04 * s), Y(cy + .14 * s)], fill=col, width=2)
+        dr.ellipse([X(cx - .045 * s), Y(cy - .235 * s), X(cx + .045 * s), Y(cy - .165 * s)], fill=(198, 84, 52))
+    figure(.24, .82, 1.0, (52, 58, 74))
+    figure(.40, .88, .8, (120, 60, 50))
+    figure(.54, .80, .9, (60, 84, 60))
+    # signpost to Burundi
+    dr.line([X(.72), Y(.56), X(.72), Y(.95)], fill=(120, 92, 60), width=3)
+    dr.polygon([(X(.72), Y(.60)), (X(.945), Y(.60)), (X(.99), Y(.67)), (X(.945), Y(.74)), (X(.72), Y(.74))], fill=(238, 232, 218), outline=(120, 92, 60))
+    f = F(F_SANS_B, max(6, int(h * .075)))
+    dr.text((X(.735), Y(.648)), "BURUNDI", font=f, fill=INK2)
 
 def sc_gaza(x, y, w, h):
     X, Y = _box(x, y, w, h)
@@ -306,16 +476,6 @@ def sc_gaza(x, y, w, h):
     dr.rectangle([X(.855), Y(.335), X(.895), Y(.405)], fill=RED)
     dr.rectangle([X(.838), Y(.352), X(.912), Y(.388)], fill=RED)
 
-def sc_crypto(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(38, 44, 58))
-    for cx, cy, r in ((.26, .42, .17), (.52, .30, .13), (.70, .55, .15)):
-        dr.ellipse([X(cx - r), Y(cy - r * 1.4), X(cx + r), Y(cy + r * 1.4)], fill=(240, 190, 70), outline=(190, 140, 40), width=2)
-        f = F(F_SANS_B, max(8, int(h * r * 1.1)))
-        dr.text((X(cx), Y(cy)), "$", font=f, fill=(120, 84, 20), anchor="mm")
-    dr.rounded_rectangle([X(.10), Y(.74), X(.44), Y(.88)], 4, outline=(150, 200, 235), width=3)
-    dr.rounded_rectangle([X(.56), Y(.74), X(.90), Y(.88)], 4, outline=(150, 200, 235), width=3)
-
 def sc_btc(x, y, w, h):
     X, Y = _box(x, y, w, h)
     dr.rectangle([x, y, x + w, y + h], fill=(24, 30, 54))
@@ -328,16 +488,6 @@ def sc_btc(x, y, w, h):
     dr.ellipse([X(.70), Y(.06), X(.92), Y(.32)], fill=(240, 190, 70), outline=(190, 140, 40), width=2)
     f = F(F_SANS_B, max(8, int(h * .18)))
     dr.text((X(.81), Y(.19)), "B", font=f, fill=(120, 84, 20), anchor="mm")
-
-def sc_files(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(30, 42, 66))
-    dr.rectangle([X(.16), Y(.10), X(.84), Y(.90)], fill=(244, 242, 234))  # document
-    dr.rectangle([X(.16), Y(.10), X(.84), Y(.20)], fill=(163, 32, 38))  # header band
-    for yy in (.30, .42, .54, .66):
-        dr.rectangle([X(.24), Y(yy), X(.76), Y(yy + .05)], fill=(120, 118, 110))
-    dr.ellipse([X(.62), Y(.72), X(.82), Y(.94)], fill=(163, 32, 38))  # seal
-    dr.ellipse([X(.67), Y(.77), X(.77), Y(.89)], outline=(244, 242, 234), width=1)
 
 def sc_train(x, y, w, h):
     X, Y = _box(x, y, w, h)
@@ -355,53 +505,6 @@ def sc_train(x, y, w, h):
         dr.line([X(.06 + i * .14), Y(.86), X(.06 + i * .14), Y(.94)], fill=INK2, width=2)
     for ex, ey in ((.16, .30), (.26, .22), (.38, .16)):
         dr.ellipse([X(ex - .06), Y(ey - .05), X(ex + .06), Y(ey + .05)], fill=(240, 242, 244))
-
-def sc_buffett(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(226, 220, 205))
-    pts = [(X(.06), Y(.88)), (X(.30), Y(.70)), (X(.48), Y(.76)), (X(.66), Y(.52)), (X(.94), Y(.26))]
-    dr.line(pts, fill=(62, 130, 76), width=3)
-    dr.polygon([(X(.94), Y(.26)), (X(.86), Y(.28)), (X(.92), Y(.34))], fill=(62, 130, 76))
-    dr.ellipse([X(.33), Y(.16), X(.63), Y(.52)], fill=(232, 198, 168))  # head
-    dr.pieslice([X(.33), Y(.10), X(.63), Y(.40)], 180, 360, fill=(238, 236, 230))  # white hair
-    for cx in (.415, .555):
-        dr.ellipse([X(cx - .055), Y(.36), X(cx + .055), Y(.48)], outline=INK, width=2)
-    dr.line([X(.47), Y(.41), X(.50), Y(.41)], fill=INK, width=2)
-    dr.arc([X(.42), Y(.44), X(.56), Y(.56)], 20, 160, fill=INK, width=2)  # smile
-    dr.polygon([(X(.22), Y(.98)), (X(.30), Y(.62)), (X(.66), Y(.62)), (X(.76), Y(.98))], fill=(52, 58, 74))  # suit
-    dr.polygon([(X(.455), Y(.62)), (X(.515), Y(.62)), (X(.50), Y(.86)), (X(.47), Y(.86))], fill=(150, 40, 46))  # tie
-    dr.polygon([(X(.40), Y(.60)), (X(.485), Y(.70)), (X(.57), Y(.60)), (X(.55), Y(.86)), (X(.42), Y(.86))], outline=(52, 58, 74), width=2)
-
-def sc_congo(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(240, 224, 188))
-    dr.ellipse([X(.78), Y(.06), X(.94), Y(.26)], fill=(242, 178, 80))  # sun
-    dr.polygon([(X(0), Y(.66)), (X(.34), Y(.42)), (X(.62), Y(.66))], fill=(140, 156, 110))
-    dr.polygon([(X(.42), Y(.66)), (X(.72), Y(.46)), (X(1), Y(.66))], fill=(116, 138, 96))
-    dr.polygon([(X(0), Y(1)), (X(.4), Y(.74)), (X(.7), Y(1))], fill=(196, 168, 120))  # path
-    def figure(cx, cy, s, col):
-        dr.ellipse([X(cx - .02 * s), Y(cy - .16 * s), X(cx + .02 * s), Y(cy - .12 * s)], fill=(70, 52, 40))
-        dr.line([X(cx), Y(cy - .12 * s), X(cx), Y(cy + .02 * s)], fill=col, width=3)
-        dr.line([X(cx), Y(cy + .02 * s), X(cx - .035 * s), Y(cy + .14 * s)], fill=col, width=2)
-        dr.line([X(cx), Y(cy + .02 * s), X(cx + .04 * s), Y(cy + .14 * s)], fill=col, width=2)
-        dr.ellipse([X(cx - .045 * s), Y(cy - .235 * s), X(cx + .045 * s), Y(cy - .165 * s)], fill=(198, 84, 52))  # bundle
-    figure(.30, .78, 1.0, (52, 58, 74))
-    figure(.48, .84, .8, (120, 60, 50))
-    figure(.62, .76, .9, (60, 84, 60))
-
-def sc_brent(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(214, 224, 232))
-    dr.rectangle([X(.08), Y(.30), X(.34), Y(.88)], fill=(52, 58, 66))  # barrel
-    for yy in (.42, .58, .74):
-        dr.rectangle([X(.08), Y(yy), X(.34), Y(yy + .045)], fill=(120, 128, 138))
-    dr.polygon([(X(.52), Y(.88)), (X(.60), Y(.40)), (X(.68), Y(.88))], fill=(52, 58, 66))  # pumpjack
-    dr.line([X(.44), Y(.34), X(.92), Y(.50)], fill=(52, 58, 66), width=5)
-    dr.polygon([(X(.88), Y(.44)), (X(.97), Y(.55)), (X(.86), Y(.58))], fill=(52, 58, 66))
-    dr.line([X(.60), Y(.40), X(.60), Y(.24)], fill=(52, 58, 66), width=3)
-    pts = [(X(.40), Y(.22)), (X(.55), Y(.15)), (X(.66), Y(.18)), (X(.84), Y(.06))]
-    dr.line(pts, fill=RED, width=3)
-    dr.polygon([(X(.84), Y(.06)), (X(.76), Y(.07)), (X(.83), Y(.13))], fill=RED)
 
 def sc_clipper(x, y, w, h):
     X, Y = _box(x, y, w, h)
@@ -422,43 +525,18 @@ def sc_clipper(x, y, w, h):
     dr.ellipse([X(.455), Y(.12), X(.545), Y(.26)], outline=(205, 208, 214), width=2)  # dish
     dr.line([X(.50), Y(.26), X(.50), Y(.30)], fill=(205, 208, 214), width=2)
 
-SCENES = {"boat": sc_boat, "papua": sc_papua, "court": sc_court, "mall": sc_mall,
-          "parliament": sc_parliament, "climate": sc_climate, "gaza": sc_gaza,
-          "crypto": sc_crypto, "train": sc_train, "files": sc_files,
-          "congo": sc_congo, "brent": sc_brent, "clipper": sc_clipper, "btc": sc_btc}
+SCENES = {"mall": sc_mall, "climate": sc_climate, "parliament": sc_parliament,
+          "jobless": sc_jobless, "visas": sc_visas, "btc": sc_btc,
+          "gaza": sc_gaza, "nepal": sc_nepal, "train": sc_train,
+          "congo": sc_congo, "brazil": sc_brazil, "quake": sc_quake,
+          "clipper": sc_clipper}
 
-# ---------------------------------------------------------------- world map (dot matrix)
-MAP_ROWS = [
-    "................................................................",
-    "..........#####.........................#############...........",
-    ".......#########.....................##################.........",
-    "......###########..................#####################........",
-    ".....#############................###################...........",
-    "......##########.....##..........################..............",
-    ".......########.....####........##############..................",
-    "........######......######......############.....##.............",
-    ".........#####.......####........##########......###............",
-    "..........####....................########........##............",
-    "...........###.....................######.......................",
-    "...........##.......................####........................",
-    "............#........................##.........................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-]
-# The rows above are only the northern sketch; the full map is drawn from
-# the continent shapes below instead (lon/lat polygons rasterised to dots).
+# ---------------------------------------------------------------- world map
+# Filled continent silhouettes. No Natural Earth dataset ships with the
+# kit or the Checkers work, so the silhouettes are projected from the
+# simplified lon/lat continent polygons already used by this entry's
+# earlier variants (previously rasterised as a dot matrix; v1.5 fills
+# them, per the gap analysis' map fix).
 CONTINENTS = [
     # North America
     [(-165, 68), (-140, 70), (-125, 71), (-108, 69), (-95, 69), (-88, 67), (-85, 64),
@@ -521,136 +599,39 @@ CONTINENTS = [
     [(44, -16), (47, -14), (50, -16), (49, -20), (47, -24), (45, -25), (43, -21), (43, -18)],
 ]
 
-def _inside(lon, lat, poly):
-    inside = False
-    n = len(poly)
-    for i in range(n):
-        x1, y1 = poly[i]
-        x2, y2 = poly[(i + 1) % n]
-        if (y1 > lat) != (y2 > lat):
-            xin = (x2 - x1) * (lat - y1) / (y2 - y1) + x1
-            if lon < xin:
-                inside = not inside
-    return inside
+MAP_LAT_TOP, MAP_LAT_BOT = 82, -62
 
 def draw_map(x, y, w, h):
-    dr.rectangle([x, y, x + w, y + h], fill=(226, 232, 236), outline=RULE)
-    cols, rows = 72, 30
-    for r in range(rows):
-        lat = 78 - r * (138 / (rows - 1))
-        for c in range(cols):
-            lon = -180 + c * (360 / (cols - 1))
-            if any(_inside(lon, lat, p) for p in CONTINENTS):
-                px = x + 4 + c * (w - 8) / (cols - 1)
-                py = y + 4 + r * (h - 8) / (rows - 1)
-                dr.ellipse([px - 1.3, py - 1.3, px + 1.3, py + 1.3], fill=(126, 136, 126))
-    return (x, y, w, h, cols, rows)
+    dr.rectangle([x, y, x + w, y + h], fill=(219, 228, 233), outline=RULE)
+    def PX(lon): return x + 4 + (lon + 180) / 360 * (w - 8)
+    def PY(lat): return y + 4 + (MAP_LAT_TOP - lat) / (MAP_LAT_TOP - MAP_LAT_BOT) * (h - 8)
+    for poly in CONTINENTS:
+        pts = [(PX(lon), PY(lat)) for lon, lat in poly]
+        dr.polygon(pts, fill=(236, 227, 201), outline=(178, 166, 140))
+    return (x, y, w, h)
 
 def map_pin(box, num, lon, lat, star=False):
-    x, y, w, h, cols, rows = box
-    px = x + 4 + (lon + 180) / 360 * (cols - 1) * (w - 8) / (cols - 1)
-    py = y + 4 + (78 - lat) / 138 * (rows - 1) * (h - 8) / (rows - 1)
+    x, y, w, h = box
+    px = x + 4 + (lon + 180) / 360 * (w - 8)
+    py = y + 4 + (MAP_LAT_TOP - lat) / (MAP_LAT_TOP - MAP_LAT_BOT) * (h - 8)
     if star:
         dr.polygon([(px, py - 6), (px + 1.8, py - 1.8), (px + 6, py - 1.8), (px + 2.8, py + 1.2),
                     (px + 4, py + 5.6), (px, py + 3), (px - 4, py + 5.6), (px - 2.8, py + 1.2),
                     (px - 6, py - 1.8), (px - 1.8, py - 1.8)], fill=PURPLE, outline=WHITE)
     else:
-        dr.ellipse([px - 6, py - 6, px + 6, py + 6], fill=RED, outline=WHITE, width=1)
+        dr.ellipse([px - 6.5, py - 6.5, px + 6.5, py + 6.5], fill=RED, outline=WHITE, width=1)
         dr.text((px, py - 1), str(num), font=F(F_SANS_B, 8), fill=WHITE, anchor="mm")
     return px, py
 
-PINS = {1: (-77, 39), 2: (141, -4), 3: (127, 37), 4: (30, 50), 5: (77, 28),
-        6: (6, 46), 7: (34, 31), 8: (20, 44), 9: (116, 40), 10: (-74, 41),
-        11: (29, 1), 12: (0, 51)}
-
-
-
 # ---------------------------------------------------------------- layout
-# v1.4 FRONT PAGE. The layout system is modelled on the current #1 entry's
-# page (studied from its published artifact + the team's board study):
-# navy masthead band with the date as the giant serif title, a black ticker
-# band, a numbers strip with superscript story references, THREE lead cards
-# across the top (Kyiv widest), a 5x2 grid of numbered scene cards with red
-# stat ribbons, then a bottom zone with the pin map on the left and a
-# two-column ALSO briefs block on the right, a DATE CHECK strip and a
-# footer. All stories, wording and drawings are our own verified set.
-F_SERIF_CB = f"{FD}/noto/NotoSerif-CondensedBold.ttf"
-F_SERIF = f"{FD}/noto/NotoSerifDisplay-Bold.ttf"
-NAVY = (16, 32, 54)
-NAVY2 = (23, 44, 74)
-
+# v1.5 FRONT PAGE. Same system as v1.4 (navy masthead with the date as
+# the giant serif title, numbers strip with superscript story refs,
+# three lead cards, 5x2 grid, pin map + ALSO bottom zone, trust strip,
+# footer) minus the ticker band: its ~39 px and a redistribution go to
+# the scenes (leads 126 px tall, grid 76 px), per Gap 3 of the analysis.
 MX = 20
 RIGHT = W - MX          # 1004
 CW = RIGHT - MX         # 984
-
-# page order: leads first (Kyiv, Climate, India), then the grid in the
-# v1.3 story order. Numbers 1..13 follow this order; map pins match.
-ORDER = [3, 5, 4, 0, 1, 2, 6, 7, 8, 9, 10, 11, 12]
-PAGE = [STORIES[i] for i in ORDER]
-KICK = {1: "UKRAINE · WAR", 2: "GLOBAL · CLIMATE", 3: "INDIA · PARLIAMENT",
-        4: "WASHINGTON · CONGRESS", 5: "PAPUA · INDONESIA",
-        6: "SEOUL · SOUTH KOREA", 7: "GAZA · HUMANITARIAN",
-        8: "BELGRADE · SERBIA", 9: "BEIJING · NORTH KOREA",
-        10: "NEW YORK · MARKETS", 11: "ITURI · DR CONGO",
-        12: "LONDON · MARKETS", 13: "SPACE · NASA"}
-HEAD = {1: "Drone strike hits Kyiv shopping mall, killing 4",
-        2: "November averages +2.05°C — first month past 2°C",
-        3: "India votes to grow parliament to 850 seats",
-        4: "Senate sends Epstein Act II to Trump's desk",
-        5: "Papua unrest toll reaches at least 17 dead",
-        6: "Court upholds Kim Keon Hee's 5-year term",
-        7: "Winter storm floods 67 Gaza tent camps",
-        8: "Serbia arrests 2 Russians in $294M crypto case",
-        9: "Kim ends 44-year-first Beijing visit",
-        10: "Bitcoin sinks below $51,000, lowest since Aug 2024",
-        11: "Fighting displaces nearly 50,000 in Ituri",
-        12: "Brent crude tops $96 a barrel in London",
-        13: "Europa Clipper flies past Earth at 20:14 UTC"}
-DECK = {4: "Senate passes the Act by unanimous consent; Trump has 10 days to decide.",
-        5: "Mobs torched homes and shops: 6 dead in Jayapura, 11 bodies found in Paniai.",
-        6: "The five-year term for the former first lady is now final, the court rules.",
-        7: "Heavy rain swamped displaced shelters, hitting 4,902 families at 67 sites.",
-        8: "Two Russians held over the Seva platform in a joint operation with Germany.",
-        9: "Kim tours Beijing, then boards his armoured train home to Pyongyang.",
-        10: "Bitcoin touched $50,855 on Binance; $1.4B in long positions were liquidated.",
-        11: "Nearly 50,000 displaced in Djugu since 19 Nov; Ebola response disrupted.",
-        12: "Brent extends its gains above $96 as traders weigh supply risks near Hormuz.",
-        13: "Clipper bent its path toward Jupiter at 20:14 UTC; it arrives in 2030."}
-RIBBON = {1: "4 KILLED", 2: "+2.05°C", 3: "850 SEATS", 4: "10 DAYS",
-          5: "AT LEAST 17 DEAD", 6: "5-YEAR TERM", 7: "4,902 FAMILIES",
-          8: "$294M CASE", 9: "VISIT ENDS", 10: "BELOW $51,000",
-          11: "NEARLY 50,000 OUT", 12: "TOPS $96", 13: "20:14 UTC"}
-WHY_LEAD = {1: WHY[3], 2: WHY[5], 3: WHY[4]}
-PINS14 = {1: (30, 50), 2: (6, 46), 3: (77, 28), 4: (-77, 39), 5: (141, -4),
-          6: (127, 37), 7: (34, 31), 8: (20, 44), 9: (116, 40),
-          10: (-74, 41), 11: (29, 1), 12: (0, 51)}
-
-NUMS14 = [("4", "1", "killed in Kyiv mall drone strike"),
-          ("+2.05°C", "2", "November global heat above pre-industrial"),
-          ("550→850", "3", "seats in India's enlarged lower house"),
-          ("$50,855", "10", "Bitcoin's Thursday low on Binance"),
-          ("4,902", "7", "Gaza families hit by winter flooding"),
-          ("$294M", "8", "crypto laundering case in Serbia")]
-
-BRIEF_CAT = ["LEBANON", "PENTAGON", "SAUDI", "CHIPS", "PACIFIC", "VENEZUELA",
-             "CANADA", "UNESCO", "BRAZIL", "US POLICY", "PACIFIC", "HORMUZ",
-             "IRAN", "AUSTRALIA", "CRICKET", "CHILE"]
-BRIEF_SHORT = ["UN investigators charge war crimes in Lebanon",
-               "Pentagon: China tested a space weapon in orbit",
-               "Houthi missile debris falls in central Riyadh",
-               "Nvidia's Huang: chips were smuggled into China",
-               "Bougainville assembly votes 81–25",
-               "González returns to Venezuela from exile",
-               "Carney unveils Canada's new climate target",
-               "Baklava joins UNESCO heritage list",
-               "Brazil GDP falls 0.4%, first drop since 2021",
-               "US sets first ultra-processed food definition",
-               "Marape offers Bougainville a 15-year path",
-               "Tanker hit near the Strait of Hormuz",
-               "Iran inflation reaches 85.8%",
-               "Extreme heatwave grips eastern Australia",
-               "India v New Zealand Test ends in a draw",
-               "Colo Colo rout O'Higgins 5–2 in Chile"]
 
 def badge(cx, cy, num, r=10):
     dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=NAVY, outline=WHITE, width=2)
@@ -684,16 +665,8 @@ while tw(sub, f_sub) > CW and f_sub.size > 9:
     f_sub = F(F_SANS, f_sub.size - 1)
 dr.text((MX, 87), sub, font=f_sub, fill=(240, 196, 186))
 
-# ---- ticker: black band
-y = 118
-ticker = ("+++ KYIV MALL STRIKE KILLS 4 +++ NOVEMBER +2.05°C — EL NIÑO STRONGEST SINCE 1950 +++ "
-          "INDIA VOTES 177–65 FOR 850 SEATS +++ BITCOIN SINKS BELOW $51,000 +++ CLIPPER FLIES BY 20:14 UTC +++")
-tsz2 = fit_size(ticker, F_COND_B, 12.5, CW - 20, minsz=9)
-dr.rectangle([MX, y, RIGHT, y + 23], fill=INK)
-dr.text((MX + 10, y + 4), ticker, font=F(F_COND_B, tsz2), fill=(245, 243, 234))
-y += 31
-
-# ---- numbers strip
+# ---- numbers strip (no ticker band in v1.5 — its space went to scenes)
+y = 114
 dr.line([MX, y, RIGHT, y], fill=RULE, width=1)
 tracked(MX, y + 6, "THURSDAY", F(F_SANS_B, 10), DARKRED, 1.8)
 tracked(MX, y + 19, "IN NUMBERS", F(F_SANS_B, 10), DARKRED, 1.8)
@@ -702,7 +675,7 @@ colw = (RIGHT - colx) / 6
 f_num = F(f"{FD}/liberation/LiberationSerif-Bold.ttf", 23)
 f_sup = F(F_SANS_B, 10)
 f_cap = F(F_SANS, 8)
-for i, (val, ref, cap) in enumerate(NUMS14):
+for i, (val, ref, cap) in enumerate(NUMS15):
     cx = colx + i * colw
     if i:
         dr.line([cx - 7, y + 6, cx - 7, y + 40], fill=RULE, width=1)
@@ -711,92 +684,89 @@ for i, (val, ref, cap) in enumerate(NUMS14):
     dr.text((cx + 4 + vw, y + 4), ref, font=f_sup, fill=RED)
     for j, ln in enumerate(wrap(cap, f_cap, colw - 14)):
         dr.text((cx + 2, y + 31 + j * 9.5), ln, font=f_cap, fill=INK2)
-y += 48
+y += 52
 dr.line([MX, y, RIGHT, y], fill=INK, width=2)
 y += 8
 print("main zone starts:", y)
 
-# ---- lead row: three cards, Kyiv widest
+# ---- lead row: three cards, Kyiv widest, scenes 126 px tall
 LEAD_W = [344, 312, 312]
-LEAD_H = 256
+LEAD_H = 292
+LEAD_SCENE = 126
 f_lkick = F(F_SANS_B, 8.5)
 f_lhead = F(F_SERIF, 20)
 f_lbody = F(F_SANS, 8.8)
 f_lwhy = F(F_SERIF_IT, 10)
 lx = MX
 for li in range(3):
-    num = li + 1
     st = PAGE[li]
-    _, _, _, body, srcs, chip_label, chip_col, scene, _ = st
+    num = st["n"]
     w = LEAD_W[li]
     dr.rectangle([lx, y, lx + w, y + LEAD_H], fill=(252, 249, 242), outline=RULE)
-    SCENES[scene](lx + 1, y + 1, w - 2, 92)
-    dr.rectangle([lx, y, lx + w, y + 93], outline=RULE)
+    SCENES[st["scene"]](lx + 1, y + 1, w - 2, LEAD_SCENE)
+    dr.rectangle([lx, y, lx + w, y + LEAD_SCENE + 1], outline=RULE)
     badge(lx + 15, y + 15, num, 11)
-    ribbon(lx + w - 1, y + 1, RIBBON[num])
-    ty = y + 100
-    tracked(lx + 10, ty, KICK[num], f_lkick, DARKRED, 1.1)
+    ribbon(lx + w - 1, y + 1, st["ribbon"])
+    ty = y + LEAD_SCENE + 8
+    tracked(lx + 10, ty, st["kick"], f_lkick, DARKRED, 1.1)
     ty += 14
-    for ln in wrap(HEAD[num], f_lhead, w - 20):
+    for ln in wrap(st["head"], f_lhead, w - 20):
         dr.text((lx + 10, ty), ln, font=f_lhead, fill=INK)
         ty += 24
     ty += 2
-    for ln in wrap(body, f_lbody, w - 20):
+    for ln in wrap(st["body"], f_lbody, w - 20):
         dr.text((lx + 10, ty), ln, font=f_lbody, fill=INK2)
         ty += 11
     ty += 3
-    wl = wrap(WHY_LEAD[num], f_lwhy, w - 20)
-    for ln in wl:
+    for ln in wrap(st["why"], f_lwhy, w - 20):
         dr.text((lx + 10, ty), ln, font=f_lwhy, fill=DARKRED)
         ty += 12
-    # bold the WHY label by overdrawing its first words
-    src_chip_row(lx + 10, lx + w - 6, y + LEAD_H - 19, srcs, chip_label, chip_col)
+    src_chip_row(lx + 10, lx + w - 6, y + LEAD_H - 19, st["srcs"], st["chip"], st["chipcol"])
     print(f"lead {num} text ends {ty:.0f} of {y + LEAD_H - 22}")
     lx += w + 8
 y += LEAD_H + 8
 
-# ---- grid: 5 columns x 2 rows of numbered scene cards
+# ---- grid: 5 columns x 2 rows of numbered scene cards, scenes 76 px
 GRID_W = (CW - 4 * 8) / 5
-GRID_H = 126
+GRID_H = 154
+GRID_SCENE = 76
 f_gkick = F(F_SANS_B, 7.5)
 f_ghead = F(F_SERIF_CB, 14.5)
 f_gbody = F(F_SANS, 7.8)
 for gi in range(10):
-    num = gi + 4
     st = PAGE[gi + 3]
-    _, _, _, _, srcs, chip_label, chip_col, scene, _ = st
+    num = st["n"]
     gx = MX + (gi % 5) * (GRID_W + 8)
     gy = y + (gi // 5) * (GRID_H + 8)
     dr.rectangle([gx, gy, gx + GRID_W, gy + GRID_H], fill=(252, 249, 242), outline=RULE)
-    SCENES[scene](gx + 1, gy + 1, GRID_W - 2, 48)
-    dr.rectangle([gx, gy, gx + GRID_W, gy + 49], outline=RULE)
+    SCENES[st["scene"]](gx + 1, gy + 1, GRID_W - 2, GRID_SCENE)
+    dr.rectangle([gx, gy, gx + GRID_W, gy + GRID_SCENE + 1], outline=RULE)
     badge(gx + 12, gy + 12, num, 9)
-    ribbon(gx + GRID_W - 1, gy + 1, RIBBON[num])
-    ty = gy + 50
-    tracked(gx + 7, ty, KICK[num], f_gkick, DARKRED, .9)
+    ribbon(gx + GRID_W - 1, gy + 1, st["ribbon"])
+    ty = gy + GRID_SCENE + 2
+    tracked(gx + 7, ty, st["kick"], f_gkick, DARKRED, .9)
     ty += 10
-    for ln in wrap(HEAD[num], f_ghead, GRID_W - 14)[:2]:
+    for ln in wrap(st["head"], f_ghead, GRID_W - 14)[:2]:
         dr.text((gx + 7, ty), ln, font=f_ghead, fill=INK)
-        ty += 15
-    for ln in wrap(DECK[num], f_gbody, GRID_W - 14)[:2]:
+        ty += 14.6
+    for ln in wrap(st["deck"], f_gbody, GRID_W - 14)[:2]:
         dr.text((gx + 7, ty), ln, font=f_gbody, fill=INK2)
-        ty += 9.2
-    src_chip_row(gx + 7, gx + GRID_W - 5, gy + GRID_H - 16, srcs, chip_label, chip_col)
+        ty += 9.0
+    src_chip_row(gx + 7, gx + GRID_W - 5, gy + GRID_H - 16, st["srcs"], st["chip"], st["chipcol"])
     print(f"grid {num} text ends {ty:.0f} of {gy + GRID_H - 18}")
-y += 2 * GRID_H + 8 + 10
+y += 2 * GRID_H + 8 + 8
 print("bottom zone starts:", y)
 
-# ---- bottom zone: map (left) + ALSO (right)
+# ---- bottom zone: filled-silhouette map (left) + ALSO (right)
 BZ = y
 tracked(MX, BZ, "THE DAY ON THE MAP", F(F_SANS_B, 10), INK, 1.2)
 tracked_r(MX + 300, BZ, "PINS 1–13", F(F_SANS_B, 8.5), GREY, 1.0)
-mapbox = draw_map(MX, BZ + 15, 300, 148)
-for num, (lon, lat) in PINS14.items():
+mapbox = draw_map(MX, BZ + 14, 300, 116)
+for num, (lon, lat) in PINS15.items():
     map_pin(mapbox, num, lon, lat)
 map_pin(mapbox, 13, -25, 12, star=True)
 f_cap2 = F(F_SANS, 8)
-dr.text((MX, BZ + 167), "Pins match stories 1–13. Pin 2 is the global climate story;", font=f_cap2, fill=INK2)
-dr.text((MX, BZ + 177), "★ 13 marks the Clipper flyby, high above the Atlantic.", font=f_cap2, fill=INK2)
+dr.text((MX, BZ + 134), "Pins match stories 1–13 · ★ 13 = the Clipper flyby, above the Atlantic.", font=f_cap2, fill=INK2)
 
 AX = MX + 316
 tracked(AX, BZ, "ALSO ON THURSDAY 3 DECEMBER", F(F_SERIF_BOLD, 14), INK, .4)
@@ -807,42 +777,47 @@ f_btxt = F(F_SANS, 9)
 f_bsrc = F(F_SANS_B, 7.5)
 BCOL_W = (RIGHT - AX - 14) / 2
 brow_y = BZ + 25
-for bi, (txt, src) in enumerate(BRIEFS):
+for bi, (cat, txt, src) in enumerate(BRIEFS):
     col = bi // 8
     row = bi % 8
     bx = AX + col * (BCOL_W + 14)
-    by = brow_y + row * 21.5
-    tracked(bx, by + 1, BRIEF_CAT[bi], f_bcat, RED, .7)
-    catw = tracked_w(BRIEF_CAT[bi], f_bcat, .7) + 7
+    by = brow_y + row * 16.2
+    tracked(bx, by + 1, cat, f_bcat, RED, .7)
+    catw = tracked_w(cat, f_bcat, .7) + 7
     srcw = tracked_w(src, f_bsrc, .8)
-    line = BRIEF_SHORT[bi]
+    line = txt
     while tw(line, f_btxt) > BCOL_W - catw - srcw - 8 and len(line) > 10:
         line = line[:-1]
+    if line != txt:
+        print(f"brief {bi + 1} TRUNCATED: {txt!r} -> {line!r}")
     dr.text((bx + catw, by), line, font=f_btxt, fill=INK2)
     tracked_r(bx + BCOL_W, by + 1, src, f_bsrc, GREY, .8)
     if row != 7:
-        dr.line([bx, by + 16, bx + BCOL_W, by + 16], fill=(226, 220, 204), width=1)
-print("briefs end:", brow_y + 8 * 21.5)
+        dr.line([bx, by + 13.2, bx + BCOL_W, by + 13.2], fill=(226, 220, 204), width=1)
+print("briefs end:", brow_y + 8 * 16.2)
 
-# ---- date check
+# ---- trust strip: EXCLUDED badge line + affirmative date check
 dy = 954
-dr.rectangle([MX, dy, RIGHT, dy + 34], fill=(246, 233, 226), outline=RED)
-f_dc = F(F_SANS, 9)
+dr.rectangle([MX, dy, RIGHT, dy + 30], fill=(246, 233, 226), outline=RED)
 f_dch = F(F_SANS_B, 9.5)
-tracked(MX + 10, dy + 4, "DATE CHECK — NOT 3 DECEMBER:", f_dch, DARKRED, .8)
-body_dc = ("Kyiv's 24 dead fell in Wednesday's strikes (2 Dec), not counted above; Ukraine's 25-dead tally likewise covers 2 Dec. "
-           "November's +2.05°C is a monthly figure released on 3 Dec. Ituri's 50,000 were displaced since 19 Nov (OCHA, 1 Dec). Buffett died 1 Dec, not counted.")
-for j, ln in enumerate(wrap(body_dc, f_dc, CW - 20)):
-    dr.text((MX + 10, dy + 16 + j * 10.5), ln, font=f_dc, fill=INK2)
+f_dc = F(F_SANS, 9)
+lx2 = tracked(MX + 10, dy + 4, "EXCLUDED · NOT 3 DEC:", f_dch, DARKRED, .8)
+dr.text((lx2 + 8, dy + 4.5),
+        "Mauritania's 224 boat deaths (1–2 Dec) · Warren Buffett, who died 1 Dec · Kyiv's 24 dead (2 Dec strikes, counted apart above)",
+        font=f_dc, fill=INK2)
+lx3 = tracked(MX + 10, dy + 17, "DATE CHECK:", f_dch, DARKRED, .8)
+dr.text((lx3 + 8, dy + 17.5),
+        "every story on this page is dated Thursday 3 December 2026, UTC — released, decided, struck or reported that day. November's +2.05°C is the month's figure, published 3 Dec.",
+        font=f_dc, fill=INK2)
 
 # ---- footer
-fy = 994
+fy = 990
 dr.line([MX, fy, RIGHT, fy], fill=INK, width=2)
 f_ft = F(F_SANS, 8.5)
 dr.text((MX, fy + 6), "Every story above is anchored to Thursday 3 December 2026, UTC. Illustrations are drawn editorial artwork.", font=f_ft, fill=INK2)
 tracked_r(RIGHT, fy + 6, "CONFIRMED 2+ OUTLETS · OFFICIAL AGENCY/DATA · REPORTED AID/LOCAL TALLY · TONIGHT SPACE EVENT",
           F(F_SANS_B, 7.5), GREY, .8)
-dr.text((MX, fy + 19), "Scenes are drawn, not photographs. Hours on developing stories are the day's running order, not claimed timestamps.", font=f_ft, fill=GREY)
+dr.text((MX, fy + 19), "Scenes are drawn, not photographs. Map pins are placed on each story's home city or region.", font=f_ft, fill=GREY)
 
 img.save(OUT, optimize=True)
 print("wrote", OUT, os.path.getsize(OUT), "bytes")
