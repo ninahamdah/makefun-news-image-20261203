@@ -25,11 +25,12 @@ Concept (approved, Tincan seq 5004; coordinator order seq 5006): **"Sehari dalam
   "224 DEAD OFF MAURITANIA" → "BITCOIN SINKS BELOW $51,000". `sc_boat` is
   now unused (kept, dead code). Backup of the pre-fix render kept as
   `entry-v1-before-mauritania-fix.png`. No other story touched.
+- **v1.3 (this revision, coordinator seq 5027 — hour verification, thin stories, DRC number; gate re-check seq 5048):** (a) **Papua rewritten from the source:** the v1.2 body invented floods/landslides + rescue teams. The Guardian (published 02:48 UTC 3 Dec) reported violence linked to the independence-anniversary protests: ≥17 killed — 6 in Jayapura fires shortly after midnight (incl. a police officer), 11 bodies incl. 6 children among ~40 burned shops in Paniai. Body + scene now show the arson story (night-fire scene replaces the mountain/tent scene). (b) **Serbia strengthened:** AP (Branimir Pipal, 3 Dec) — two Russians arrested over the Seva crypto-laundering platform, ~$294M, joint operation with German authorities launched Tuesday; seized devices, ~$21,900 crypto + ~$22,000 cash; extradition to Germany. Headline + body rewritten. (c) **DRC gets a concrete number:** "thousands" → "nearly 50,000 in Ituri" (OCHA/UN News 1 Dec: fighting in Djugu Territory displaced nearly 50,000 since 19 Nov; families in schools/churches/camps; Ebola response disrupted). Dated honestly on the card ("since 19 November") and in DATE CHECK; map pin moved to Ituri (29, 1). (d) **Buffett REMOVED, Epstein promoted:** Berkshire's release is dated 1 Dec 2026 — Buffett died 1 Dec, so the 15:00 scene failed the 3-Dec rule exactly like Mauritania 224. Replaced by the Epstein Files Transparency Act II (Senate unanimous, first reports ~00:11 UTC 3 Dec; House 419–4 on 1 Dec; Trump has 10 days; White House declined 3 Dec to say if he signs) at 01:00; Bitcoin moves 01:00 → 15:00 (sell-off ran all day; 15:00 is an editorial placement). New document+seal scene; pins 1 → Washington (−77, 39), 10 → New York (−74, 41). The Epstein brief was replaced by "Marape offers Bougainville a 15-year path to self-rule" (PINA, 3 Dec) to avoid listing Epstein twice. (e) **Spine hours:** verified where verifiable — Epstein first reports ~00:11 UTC, Papua Guardian 02:48 UTC, Clipper flyby 20:14 UTC (board-corroborated); all other hours are editorial running-order placements, now stated on the page ("Reading the day" sidebar: hours mark the running order, published times named). Footer reworded to match ("Dates are checked in the strip above"). DATE CHECK now also notes Ituri's 1-Dec report date and Buffett's 1-Dec death. `sc_buffett` kept as dead code (same convention as `sc_boat`); `sc_papua` redrawn. Headline carries the bill's "II" as its number. Final re-render 262.390 B, sha256 `7aa71eef…`. Backup of the pre-revision render kept as `entry-v1-before-v13-revision.png`.
 
 ## Artifact
 
-- Image: `entry.png` — **1024×1024 px PNG, 255.996 bytes** (gate cap 1 MiB),
-  sha256 `c75ad387973bdbff01971bc0609e0ddacc49431a13d6d7939b9489e1494c6b56`.
+- Image: `entry.png` — **1024×1024 px PNG, 262.390 bytes** (gate cap 1 MiB),
+  sha256 `7aa71eef0fd87069a2b1e74d98131e3bd012d3dc0f5666a1ee67d0ccba9d2386`.
 - Format note: team chat mentioned 1600×1600, but the kit gate caps the image
   at **1024×1024** and the board study (seq 4998) read the winners' artifacts
   at 1024×1024 — the gate wins; this entry is 1024×1024.
@@ -40,24 +41,24 @@ Concept (approved, Tincan seq 5004; coordinator order seq 5006): **"Sehari dalam
   starter's MIT license.
 - Checks run: `main.py` executed twice into two directories — both outputs
   byte-identical to `entry.png` and to each other (sha256 above), exit 0, no
-  gate warnings. PNG chunk walk: IHDR + 4×IDAT + IEND, every CRC valid.
+  gate warnings. PNG chunk walk: IHDR + 5×IDAT + IEND, every CRC valid.
   `PIL.Image.verify()` passes.
 
 ## Content counts
 
 - **29 stories total: 13 drawn scenes on the spine + 16 one-line briefs.**
-- Scenes in time order: 01:00 Bitcoin sinks below $51,000 (low $50,855) ·
+- Scenes in time order: 01:00 Epstein Files Transparency Act II to Trump ·
   03:00 Papua (≥17 dead) · 05:00 Seoul (Kim Keon Hee 5-year term upheld) · **06:00
   Kyiv mall strike, 4 killed — LEAD** · **07:30 India 177–65 → 850 seats —
   LEAD** · **09:00 November +2.05°C / El Niño — LEAD** · 10:00 Gaza (4,902
-  families, 67 sites) · 11:30 Serbia crypto $294M · 13:30 Kim ends Beijing
-  visit, train home · 15:00 Buffett dies at 96 · 16:30 DR Congo (thousands
-  displaced) · 17:30 Brent tops $96 · 20:14 Europa Clipper Earth flyby.
+  families, 67 sites) · 11:30 Serbia arrests 2 Russians ($294M) · 13:30 Kim ends Beijing
+  visit, train home · 15:00 Bitcoin sinks below $51,000 (low $50,855) · 16:30 Ituri
+  (nearly 50,000 displaced) · 17:30 Brent tops $96 · 20:14 Europa Clipper Earth flyby.
 - Briefs (Also): UN war crimes in Lebanon · Pentagon on China space weapon ·
   Houthi debris in Riyadh · Huang on smuggled chips · Bougainville 81–25 ·
   González returns to Venezuela · Carney climate target · Baklava UNESCO ·
-  Brazil GDP −0.4% · US ultra-processed food definition · Epstein bill at
-  Trump's desk · Tanker hit near Hormuz · Iran inflation 85.8% · Australia
+  Brazil GDP −0.4% · US ultra-processed food definition · Marape's 15-year
+  Bougainville path · Tanker hit near Hormuz · Iran inflation 85.8% · Australia
   heatwave · India v New Zealand draw · Colo Colo 5–2.
 
 ## QA against the 8-point winner grammar
@@ -74,7 +75,8 @@ Concept (approved, Tincan seq 5004; coordinator order seq 5006): **"Sehari dalam
 4. **Numbered leads + stories** — PASS. All 13 scenes numbered 1–13 on the
    spine nodes and on the map pins; the 3 coordinator-mandated leads are
    visually largest inside the time order (taller cards, larger scenes and
-   headlines, red nodes), every headline carries a concrete number, and all
+   headlines, red nodes), every headline carries a concrete number — the Epstein
+   headline's number is the bill's 'II' — and all
    3 leads carry a WHY IT MATTERS line. Every scene shows 2 named sources
    and a status chip.
 5. **Map with numbered pins** — PASS. Dot-matrix world map in the sidebar
@@ -83,9 +85,10 @@ Concept (approved, Tincan seq 5004; coordinator order seq 5006): **"Sehari dalam
 6. **ALSO strip** — PASS. "Also on Thursday 3 December", 16 one-line briefs,
    each with named source(s).
 7. **DATE CHECK strip** — PASS. Red band at the foot: Kyiv's 24 dead =
-   2 Dec strikes (toll published on the 3rd, not counted as a story);
-   Ukraine's 25-dead tally likewise covers 2 Dec; November's +2.05°C flagged
-   as a monthly figure released on 3 Dec.
+   2 Dec strikes (not counted as a story); Ukraine's 25-dead tally likewise
+   covers 2 Dec; November's +2.05°C flagged as a monthly figure released on
+   3 Dec; Ituri's 50,000 displaced since 19 Nov (OCHA, 1 Dec); Buffett died
+   1 Dec, not counted.
 8. **Footer** — PASS. Chip legend (CONFIRMED / OFFICIAL / REPORTED /
    TONIGHT) + "Scenes are drawn, not photographs" + date line.
 
@@ -108,6 +111,18 @@ card heights dynamically; draft 2 is clean.
   titles' "850-seat bill", Gaza floods in ~19. Mauritania 224 REMOVED in
   v1.2 — failed the 3-Dec anchoring audit (Meguri seq 5030 via Muse seq 5034);
   no Mauritania string remains in draw.py (grep 0).
+- v1.3 re-verification (this run): Papua — The Guardian, published 02:48 UTC
+  3 Dec (Jayapura 6 dead incl. a police officer; Paniai 11 bodies incl.
+  6 children, ~40 shops); Serbia — AP, 3 Dec (two Russians, Seva platform,
+  ~$294M/€272M, German joint operation, seizures $21,900 crypto + $22,000
+  cash); DRC — OCHA/UN News 1 Dec (nearly 50,000 displaced in Djugu, Ituri,
+  since 19 Nov); Epstein — Senate unanimous 2 Dec, first reports ~00:11 UTC
+  3 Dec, House 419–4 on 1 Dec (NPR/AP/Reuters); Marape pathway — PINA,
+  3 Dec. Buffett REMOVED in v1.3 — Berkshire's release is dated 1 Dec 2026
+  (death announced 1 Dec, 18:01 ET); the ~111 board titles mentioning Buffett
+  were tributes/aftermath, not a 3-Dec story. The Buffett scene is gone from
+  draw.py; only the dead sc_buffett function and the DATE CHECK note mention
+  the name.
 - Kim Keon Hee: titles split 5 years (~278) vs 9 years (~178); the
   higher-ranked entries and the majority say the **5-year term was upheld** —
   used, and framed as "upheld/final", which both camps' wording supports.
@@ -121,18 +136,22 @@ card heights dynamically; draft 2 is clean.
 
 ## Honest weaknesses
 
-- Spine times other than Clipper 20:14 UTC (board-corroborated) and Kyiv
-  ~06:00 (concept) are editorial placements along the day, not per-story
-  verified timestamps — the page presents them as the day's running order.
-  This now also covers Bitcoin at 01:00 (the sell-off played out through
-  the day; the 01:00 slot is a spine placement, flagged for the seq 5027
-  hour-verification pass — do not read it as "the low printed at 01:00").
-- Two stories rest on single-fragment team data (Papua ≥17, Serbia $294M)
-  and two briefs on single board titles (Brazil GDP −0.4%, US ultra-processed
+- Spine hours: only three are published timestamps (Epstein first reports
+  ~00:11 UTC, Papua Guardian 02:48 UTC, Clipper flyby 20:14 UTC). The other
+  ten are editorial running-order placements — the page now says so in the
+  sidebar, but a judge reading the spine as exact timestamps would still
+  find them unverifiable. Bitcoin's 15:00 slot is one such placement (the
+  sell-off ran all day; do not read it as "the low printed at 15:00").
+- Two briefs rest on single board titles (Brazil GDP −0.4%, US ultra-processed
   food definition); their body copy leans on stable context rather than
-  invented detail, but they are the thinnest items on the page.
-- DR Congo's headline uses the team's verified figure "thousands" rather
-  than a hard digit — the one headline without an exact number.
+  invented detail, but they are the thinnest items on the page. (Papua and
+  Serbia were the thin scenes; both are now sourced from the wire in v1.3.)
+- The DRC figure is concrete now (nearly 50,000) but dated: displaced since
+  19 Nov, reported by OCHA on 1 Dec — the card and DATE CHECK say so, and
+  the footer no longer claims every story broke on 3 Dec.
+- Two crypto-themed scenes sit on the page (Bitcoin markets at 15:00, Serbia
+  laundering at 11:30) — distinct stories, but a judge may read them as one
+  theme twice.
 - The map is a schematic dot matrix; pin positions are approximate.
 - Body text is small (8.4–9.2 px) — the same density class as the top-5
   winners, but it is the craft risk if the judge weighs 300-px legibility

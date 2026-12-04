@@ -104,13 +104,13 @@ def chip(x_right, y, label, color):
 # ---------------------------------------------------------------- stories
 # (time, kicker, headline, body, sources, chip_label, chip_color, scene, lead)
 STORIES = [
-    ("01:00", "NEW YORK · MARKETS",
-     "Bitcoin sinks below $51,000, lowest since August 2024",
-     "Bitcoin fell below $51,000 on Thursday, touching $50,855 on Binance — its lowest since August 2024 — after a U.S. security advisory on post-quantum encryption revived quantum fears. More than $1.4 billion in long positions were liquidated in a day.",
-     "NYT · REUTERS", "CONFIRMED", BLUE, "btc", False),
+    ("01:00", "WASHINGTON · CONGRESS",
+     "Senate sends Epstein Files Transparency Act II to Trump",
+     "The Senate passed the Epstein Files Transparency Act II by unanimous consent, sending it to President Trump. The bill lets survivors, states and Congress sue the Justice Department over withheld files; Trump has 10 days to decide.",
+     "AP · REUTERS", "CONFIRMED", BLUE, "files", False),
     ("03:00", "PAPUA · INDONESIA",
      "Papua toll reaches at least 17 dead",
-     "At least 17 people are confirmed dead in Papua, The Guardian reported, as rescue teams worked through Thursday. Papua, in Indonesia's far east, is prone to floods and landslides in the December rains.",
+     "At least 17 people were killed across Papua, police told The Guardian, after mobs set fire to homes, shops and vehicles: six died in Jayapura shortly after midnight, and 11 bodies — six of them children — were found among about 40 burned shops in Paniai.",
      "GUARDIAN · AP", "REPORTED", OCHRE, "papua", False),
     ("05:00", "SEOUL · SOUTH KOREA",
      "Court upholds Kim Keon Hee's 5-year term",
@@ -133,21 +133,21 @@ STORIES = [
      "Aid registers updated on Thursday count 4,902 families across 67 distribution sites in Gaza. Flooding spread through the tent camps as December rain fell on the strip.",
      "OCHA · AP", "OFFICIAL", GREEN, "gaza", False),
     ("11:30", "BELGRADE · SERBIA",
-     "Serbia crypto case reaches $294M",
-     "An AP dispatch from Belgrade put the value tied to a Serbian crypto case at $294 million. The figure counts the assets and flows investigators tie to the scheme.",
+     "Serbia arrests 2 Russians over $294M crypto laundering",
+     "Serbian police arrested two Russians suspected of running Seva, a crypto platform allegedly used to launder about $294 million, AP reported. The joint operation with Germany began Tuesday; police seized devices, $21,900 in crypto and $22,000 in cash.",
      "AP · REUTERS", "REPORTED", OCHRE, "crypto", False),
     ("13:30", "BEIJING · NORTH KOREA",
      "Kim ends 44-year-first Beijing visit, heads home by train",
      "Kim Jong Un wrapped up his Beijing visit — the first of its kind in 44 years — and left by train for Pyongyang. North Korean leaders traditionally travel by armoured train, as his father and grandfather did.",
      "REUTERS · AP", "CONFIRMED", BLUE, "train", False),
-    ("15:00", "OMAHA · BUSINESS",
-     "Warren Buffett dies at 96; tributes pour in",
-     "Warren Buffett, the investor who built Berkshire Hathaway into a trillion-dollar group, died at 96. Tributes came from across business and politics; his giving pledge directs most of his fortune to philanthropy.",
-     "AP · REUTERS", "CONFIRMED", BLUE, "buffett", False),
-    ("16:30", "EASTERN DR CONGO",
-     "Thousands displaced by fighting in eastern DR Congo",
-     "Thousands of people have been displaced by fighting in eastern DR Congo, aid groups reported on Thursday. The east has seen repeated offensives this year; the camps around Goma remain overcrowded.",
-     "UNHCR · AP", "REPORTED", OCHRE, "congo", False),
+    ("15:00", "NEW YORK · MARKETS",
+     "Bitcoin sinks below $51,000, lowest since August 2024",
+     "Bitcoin fell below $51,000 on Thursday, touching $50,855 on Binance — its lowest since August 2024 — after a U.S. security advisory on post-quantum encryption revived quantum fears. More than $1.4 billion in long positions were liquidated in a day.",
+     "NYT · REUTERS", "CONFIRMED", BLUE, "btc", False),
+    ("16:30", "ITURI · EASTERN DR CONGO",
+     "Fighting displaces nearly 50,000 in Ituri",
+     "Fighting in Ituri province has forced nearly 50,000 people from their homes since 19 November, the UN's OCHA reported. Families are sheltering in schools, churches and makeshift camps as clashes spread across Djugu territory, disrupting the Ebola response.",
+     "OCHA · UN", "REPORTED", OCHRE, "congo", False),
     ("17:30", "LONDON · MARKETS",
      "Brent crude tops $96 a barrel",
      "Brent crude rose above $96 a barrel in London trading on Thursday. The move extends a run of gains as traders weighed supply risks around Hormuz, where a tanker was hit.",
@@ -175,7 +175,7 @@ BRIEFS = [
     ("Baklava joins UNESCO's intangible heritage list", "ANADOLU"),
     ("Brazil GDP falls 0.4% — first quarterly drop since 2021", "REUTERS"),
     ("US sets first federal definition of ultra-processed food", "AP"),
-    ("Epstein files bill reaches Trump's desk; signing unclear", "AP · REUTERS"),
+    ("Marape offers Bougainville a 15-year path to self-rule", "PINA"),
     ("Tanker hit near the Strait of Hormuz", "REUTERS"),
     ("Iran inflation reaches 85.8% as blockade looms", "REUTERS"),
     ("Extreme heatwave grips eastern Australia", "ABC · REUTERS"),
@@ -212,16 +212,17 @@ def sc_boat(x, y, w, h):
 
 def sc_papua(x, y, w, h):
     X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(196, 222, 190))
-    dr.polygon([(X(0), Y(.62)), (X(.38), Y(.30)), (X(.72), Y(.62))], fill=(86, 138, 84))
-    dr.polygon([(X(.30), Y(.62)), (X(.66), Y(.34)), (X(1), Y(.62))], fill=(64, 116, 70))
-    dr.rectangle([X(0), Y(.62), X(1), Y(1)], fill=(112, 92, 62))
-    dr.polygon([(X(.34), Y(.66)), (X(.52), Y(.50)), (X(.70), Y(.66))], fill=(245, 244, 238))  # tent
-    dr.rectangle([X(.485), Y(.565), X(.535), Y(.615)], fill=RED)
-    dr.rectangle([X(.472), Y(.578), X(.548), Y(.602)], fill=RED)
-    for xx in (.12, .84):
-        dr.line([X(xx), Y(.62), X(xx), Y(.44)], fill=(70, 96, 58), width=2)
-        dr.ellipse([X(xx - .06), Y(.34), X(xx + .06), Y(.48)], fill=(70, 120, 66))
+    dr.rectangle([x, y, x + w, y + h], fill=(38, 36, 44))  # night sky
+    for ex, ey in ((.22, .12), (.55, .08), (.80, .14)):  # smoke
+        dr.ellipse([X(ex - .10), Y(ey - .06), X(ex + .10), Y(ey + .06)], fill=(90, 88, 96))
+    dr.rectangle([X(0), Y(.88), X(1), Y(1)], fill=(20, 18, 24))  # ground
+    dr.rectangle([X(.06), Y(.42), X(.38), Y(.88)], fill=(24, 24, 30))  # building
+    dr.rectangle([X(.52), Y(.34), X(.94), Y(.88)], fill=(28, 26, 34))  # building
+    for bx, by in ((.12, .52), (.24, .52), (.60, .44), (.74, .44), (.86, .56)):  # lit windows
+        dr.rectangle([X(bx), Y(by), X(bx + .06), Y(by + .08)], fill=(240, 176, 60))
+    for fx, fh in ((.16, .30), (.34, .22), (.66, .28), (.86, .20)):  # flames
+        dr.polygon([(X(fx - .07), Y(.88)), (X(fx), Y(.88 - fh)), (X(fx + .07), Y(.88))], fill=(232, 110, 40))
+        dr.polygon([(X(fx - .035), Y(.88)), (X(fx), Y(.88 - fh * .55)), (X(fx + .035), Y(.88))], fill=(245, 200, 80))
 
 def sc_court(x, y, w, h):
     X, Y = _box(x, y, w, h)
@@ -323,6 +324,16 @@ def sc_btc(x, y, w, h):
     f = F(F_SANS_B, max(8, int(h * .18)))
     dr.text((X(.81), Y(.19)), "B", font=f, fill=(120, 84, 20), anchor="mm")
 
+def sc_files(x, y, w, h):
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(30, 42, 66))
+    dr.rectangle([X(.16), Y(.10), X(.84), Y(.90)], fill=(244, 242, 234))  # document
+    dr.rectangle([X(.16), Y(.10), X(.84), Y(.20)], fill=(163, 32, 38))  # header band
+    for yy in (.30, .42, .54, .66):
+        dr.rectangle([X(.24), Y(yy), X(.76), Y(yy + .05)], fill=(120, 118, 110))
+    dr.ellipse([X(.62), Y(.72), X(.82), Y(.94)], fill=(163, 32, 38))  # seal
+    dr.ellipse([X(.67), Y(.77), X(.77), Y(.89)], outline=(244, 242, 234), width=1)
+
 def sc_train(x, y, w, h):
     X, Y = _box(x, y, w, h)
     dr.rectangle([x, y, x + w, y + h], fill=(206, 220, 232))
@@ -408,7 +419,7 @@ def sc_clipper(x, y, w, h):
 
 SCENES = {"boat": sc_boat, "papua": sc_papua, "court": sc_court, "mall": sc_mall,
           "parliament": sc_parliament, "climate": sc_climate, "gaza": sc_gaza,
-          "crypto": sc_crypto, "train": sc_train, "buffett": sc_buffett,
+          "crypto": sc_crypto, "train": sc_train, "files": sc_files,
           "congo": sc_congo, "brent": sc_brent, "clipper": sc_clipper, "btc": sc_btc}
 
 # ---------------------------------------------------------------- world map (dot matrix)
@@ -543,9 +554,9 @@ def map_pin(box, num, lon, lat, star=False):
         dr.text((px, py - 1), str(num), font=F(F_SANS_B, 8), fill=WHITE, anchor="mm")
     return px, py
 
-PINS = {1: (-74, 41), 2: (141, -4), 3: (127, 37), 4: (30, 50), 5: (77, 28),
-        6: (6, 46), 7: (34, 31), 8: (20, 44), 9: (116, 40), 10: (-96, 41),
-        11: (24, -3), 12: (0, 51)}
+PINS = {1: (-77, 39), 2: (141, -4), 3: (127, 37), 4: (30, 50), 5: (77, 28),
+        6: (6, 46), 7: (34, 31), 8: (20, 44), 9: (116, 40), 10: (-74, 41),
+        11: (29, 1), 12: (0, 51)}
 
 
 # ---------------------------------------------------------------- layout
@@ -711,11 +722,12 @@ dr.text((SB_X, sy), "Reading the day", font=F(F_SERIF_BOLD, 14), fill=INK)
 sy += 22
 f_rd = F(F_SANS, 9.3)
 read_lines = [
-    "Follow the spine on the left from 00:00 to 23:59 UTC:",
-    "the day's 13 drawn scenes in the order they broke.",
-    "The three red nodes are the day's biggest stories,",
-    "kept largest inside the time order. Briefs sit here;",
-    "the map above pins every scene to its place.",
+    "Follow the spine on the left, 00:00 to 23:59 UTC —",
+    "the day's 13 scenes in the order they broke. Hours",
+    "mark the running order; published times: Papua",
+    "02:48 UTC, Clipper flyby 20:14 UTC. Red nodes are",
+    "the day's biggest stories; the map pins every scene",
+    "to its place, and briefs sit below it.",
 ]
 for ln in read_lines:
     dr.text((SB_X + 2, sy), ln, font=f_rd, fill=INK2)
@@ -728,8 +740,8 @@ dr.rectangle([MX, dy, RIGHT, dy + 36], fill=(246, 233, 226), outline=RED)
 f_dc = F(F_SANS, 9)
 f_dch = F(F_SANS_B, 9.5)
 tracked(MX + 10, dy + 4, "DATE CHECK — NOT 3 DECEMBER:", f_dch, DARKRED, .8)
-body_dc = ("Kyiv's 24 dead fell in Wednesday's strikes (2 Dec); that toll was published on the 3rd, not counted above. Ukraine's 25-dead tally likewise "
-           "covers 2 Dec. November's +2.05°C is a monthly figure released on 3 Dec — carried above as reported that day.")
+body_dc = ("Kyiv's 24 dead fell in Wednesday's strikes (2 Dec), not counted above; Ukraine's 25-dead tally likewise covers 2 Dec. "
+           "November's +2.05°C is a monthly figure released on 3 Dec. Ituri's 50,000 were displaced since 19 Nov (OCHA, 1 Dec). Buffett died 1 Dec, not counted.")
 for j, ln in enumerate(wrap(body_dc, f_dc, RIGHT - MX - 20)):
     dr.text((MX + 10, dy + 16 + j * 10.5), ln, font=f_dc, fill=INK2)
 
@@ -747,7 +759,7 @@ for label, col in (("CONFIRMED", BLUE), ("OFFICIAL", GREEN), ("REPORTED", OCHRE)
     tracked(lx + 5, fy + 0.5, label, f_chipf, WHITE, 1.2)
     lx += wch + 8
 dr.text((lx + 2, fy), "— the status of each story as published.", font=f_ft, fill=INK2)
-dr.text((MX, fy + 15), "Scenes are drawn, not photographs. Every story happened, or was first reported, on Thursday 3 December 2026; every headline carries its number.", font=f_ft, fill=INK2)
+dr.text((MX, fy + 15), "Scenes are drawn, not photographs. Dates are checked in the strip above; every headline carries its number.", font=f_ft, fill=INK2)
 tracked_r(RIGHT, fy + 15, "ONE DAY · ONE PAGE · ALL TIMES UTC", F(F_SANS_B, 8.5), DARKRED, 1.2)
 
 img.save(OUT, optimize=True)
