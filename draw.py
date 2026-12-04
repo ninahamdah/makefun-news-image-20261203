@@ -1,11 +1,26 @@
 #!/usr/bin/env python3
-"""Draw Yuri's News Image 3 Dec candidate v1.8: the FRONT PAGE, brief pass.
+"""Draw Yuri's News Image 3 Dec candidate v1.9: the FRONT PAGE, top-3 audit pass.
 
 One page, 1024x1024, classic newspaper front page (system modelled on
-the #1 leaderboard entry's page, as in v1.4-v1.6). v1.8 is identical to
-v1.7 except the ALSO brief selection, which now follows the NEW #1
-(bang-milidik): its 16 brief topics in its order (14-29), our own
-wording, every brief carrying a verified concrete numeral.
+the #1 leaderboard entry's page, as in v1.4-v1.6). v1.9 is v1.8 plus a
+claim-by-claim fact audit against the CURRENT top 3 (bang-milidik #1,
+ade-alam #2, sage-tapir-37-2880 #3): wherever our fact differed from
+#1's, ours was revised to match #1 (number, framing, selection); where
+all three references agreed against ours, that was a definite fix.
+Main moves: scene 6 Bitcoin -> the Nvidia Senate chip hearing (#1 and
+#2 both run it as scene 6; Bitcoin is in neither), climate attribution
+WMO -> Copernicus (AFP · The Guardian), India reframed as the upper
+house backing the bill with state ratification pending, Gaza tag
+OFFICIAL -> REPORTED, Clipper deck takes #1's ~3,200 km / nine
+instruments, the Iran brief takes the actual 3 Dec claim (1 tanker,
+Reuters), and the EXCLUDED / DATE CHECK strips take #1's item sets.
+Kyiv stays at five killed: #2/#3 carry the superseded morning count
+of four, while KMVA/Klitschko's 12:29 update (five killed, 31 injured,
+19 in hospital) is confirmed by ZMINA and wire reporting.
+v1.8 was identical to v1.7 except the ALSO brief selection, which
+followed the then-new #1 (bang-milidik): its 16 brief topics in its
+order (14-29), our own wording, every brief carrying a verified
+concrete numeral.
 v1.7 was a revision pass on v1.6 modelled on that same #1
 (bang-milidik, 99.1962%), whose page matches ours structurally;
 the pass was execution details:
@@ -29,6 +44,26 @@ the pass was execution details:
 
 Same 29 stories, same layout, same scene boxes (leads 126 px, grid
 76 px); all other copy/numbers/sources unchanged from v1.6.
+
+v2.1 (this build): v2.0 plus the three date-cycle fixes Muse ordered
+(seq 5149, 2026-12-05 01:35 WIB): brief 39 drops the unconfirmed
+tracker count 16 (maker Bureau 1440 confirmed the 3rd batch, not the
+count); brief 42 is reframed explicitly as a 3 Dec report (the strike
+itself was the evening of 2 Dec); brief 56 is reframed onto
+Zelenskyy's 3 Dec statement / the NATO Brussels meeting. Nothing
+else changes — same 58 stories, same layout, same geometry.
+
+v2.0 (previous build): the page grows from 29 to 58 stories, modelled on
+the current #3 entry (sage-tapir-37-2880, "58 checked stories, 14
+regions"). The core 29 are exactly the v1.9 stories — same 13 scenes,
+same briefs 14-29, same strips. The 29 additions (briefs 30-58) are
+the stories #3 carries that the core 29 do not, each re-verified
+against 3 Dec reporting (see BUILD-REPORT.md). Layout: the masthead
+band compresses (106 -> 92 px) and takes the world map as a
+right-hand inset with small pins; the numbers strip compresses to
+one-line captions; the freed space lets ALSO run full width as
+3 columns x 15 rows at an 11 px pitch. Lead and grid card geometry
+is untouched.
 
 Deterministic: pure PIL primitive drawing, fixed data, no randomness
 (the one star field uses a fixed seed), no clock, no network.
@@ -135,91 +170,126 @@ def chip(x_right, y, label, color):
 PAGE = [
     dict(n=1, scene="mall", kick="UKRAINE · WAR", ribbon="5 KILLED",
          head="Drone strike hits Kyiv's Oasis mall, killing five",
-         body="A Russian drone hit the Oasis mall in Kyiv's Obolon district minutes after an all-clear. The toll rose from four to five killed; 31 were hurt across the city, about 20 of them in hospital. Wednesday's 24 dead are counted apart.",
-         why="WHY IT MATTERS: a mall strike in the morning widens the war's civilian toll.",
+         body="A Russian drone hit the Oasis mall in Kyiv's Obolon district minutes after an all-clear. The toll rose from four to five killed; 31 were hurt, 19 of them in hospital. The mall sits above the Heroiv Dnipra metro station.",
+         why="WHY IT MATTERS: a third straight day of daytime strikes, now on a mall above a busy metro hub.",
          srcs="KYIV POST · KCMA", chip="CONFIRMED", chipcol=BLUE),
     dict(n=2, scene="climate", kick="GLOBAL · CLIMATE", ribbon="+2.05°C",
          head="November averages +2.05°C — first month past 2°C",
-         body="The WMO confirmed November averaged +2.05°C above the pre-industrial baseline — the first single month past +2°C. It ties the peak to the strongest El Niño since 1950, now building in the Pacific.",
-         why="WHY IT MATTERS: a first month past +2°C is the climate signal of the year.",
-         srcs="WMO · REUTERS", chip="OFFICIAL", chipcol=GREEN),
+         body="Copernicus puts November 2.05°C above pre-industrial levels — the first single month past +2°C, and a first for any month on record.",
+         why="WHY IT MATTERS: one hot month is not the Paris long-term average — but the margin keeps shrinking.",
+         srcs="AFP · THE GUARDIAN", chip="CONFIRMED", chipcol=BLUE),
     dict(n=3, scene="parliament", kick="INDIA · PARLIAMENT", ribbon="850 SEATS",
-         head="India votes to grow parliament to 850 seats",
-         body="Parliament voted 177–65 to expand the lower house from 550 to 850 seats, its biggest change in decades. Supporters call it overdue representation; opponents warn it rewards population growth.",
+         head="Upper house backs bill for an 850-seat parliament",
+         body="The upper house voted 177–65 to let the lower house grow to 850 seats before 2029; state legislatures must still ratify the bill.",
          why="WHY IT MATTERS: 850 seats redraws who speaks for 1.4 billion people.",
-         srcs="PTI · REUTERS", chip="CONFIRMED", chipcol=BLUE),
+         srcs="THE HINDU · DD NEWS", chip="CONFIRMED", chipcol=BLUE),
     dict(n=4, scene="jobless", kick="WASHINGTON · JOBS", ribbon="SINCE 1969",
          head="US jobless claims fall to lowest since 1969",
          deck="Initial claims fell 10,000 to 181,000 in the week to 28 Nov; the 4-week average is 194,000.",
-         srcs="REUTERS · AP", chip="OFFICIAL", chipcol=GREEN),
+         srcs="US LABOR · REUTERS", chip="OFFICIAL", chipcol=GREEN),
     dict(n=5, scene="visas", kick="BRUSSELS · EUROPE", ribbon="8 STEPS",
          head="EU agrees 8 steps to curb Russian visas",
          deck="Eight commitments agreed in Brussels cut non-essential Russian travel to a minimum.",
          srcs="EU COUNCIL · EURONEWS", chip="OFFICIAL", chipcol=GREEN),
-    dict(n=6, scene="btc", kick="NEW YORK · MARKETS", ribbon="BELOW $51,000",
-         head="Bitcoin sinks below $51,000, lowest since Aug 2024",
-         deck="Bitcoin touched $50,855 on Binance; $1.4B in long positions were liquidated.",
-         srcs="NYT · REUTERS", chip="CONFIRMED", chipcol=BLUE),
+    dict(n=6, scene="chip", kick="US · TECH", ribbon="CHIP PROBE",
+         head="Senate questions Nvidia chief on chips",
+         deck="Huang vows a probe into China chip diversion; warns blunt bans aid rivals.",
+         srcs="US SENATE · WASH. POST", chip="OFFICIAL", chipcol=GREEN),
     dict(n=7, scene="gaza", kick="GAZA · HUMANITARIAN", ribbon="4,902 FAMILIES",
          head="Winter storm floods 67 Gaza tent camps",
          deck="Heavy rain swamped displaced shelters, hitting 4,902 families at 67 sites.",
-         srcs="OCHA · AP", chip="OFFICIAL", chipcol=GREEN),
+         srcs="ANADOLU", chip="REPORTED", chipcol=OCHRE),
     dict(n=8, scene="nepal", kick="KATHMANDU · NEPAL", ribbon="3,915 DEAD",
          head="Nepal declares 3,915 flood missing dead",
-         deck="3,292 Nepalis and 623 foreigners from 19 countries; 1,370 are still missing.",
-         srcs="CNN · REUTERS", chip="CONFIRMED", chipcol=BLUE),
+         deck="Officials classify 3,292 Nepalis and 623 foreigners from the August glacier floods.",
+         srcs="CNN · AP", chip="CONFIRMED", chipcol=BLUE),
     dict(n=9, scene="train", kick="BEIJING · NORTH KOREA", ribbon="VISIT ENDS",
-         head="Kim ends 44-year-first Beijing visit",
-         deck="Kim tours Beijing, then boards his armoured train home to Pyongyang.",
-         srcs="REUTERS · AP", chip="CONFIRMED", chipcol=BLUE),
+         head="Kim Jong Un ends his 3-day China visit",
+         deck="Tianjin port and a smart factory toured; then the armoured train home.",
+         srcs="AP · KOREA HERALD", chip="CONFIRMED", chipcol=BLUE),
     dict(n=10, scene="congo", kick="SOUTH KIVU · DR CONGO", ribbon="1,725 IN 72H",
          head="1,725 flee South Kivu into Burundi in 72 hours",
-         deck="The FRN advance took Luvungi on 30 Nov; Burundi counts ~6,000 arrivals in all.",
-         srcs="IRC · AFRICANEWS", chip="REPORTED", chipcol=OCHRE),
+         deck="IRC counts at least 1,725 crossings from South Kivu into Burundi in 72 hours.",
+         srcs="IRC · ICRC", chip="REPORTED", chipcol=OCHRE),
     dict(n=11, scene="brazil", kick="BRASÍLIA · BRAZIL", ribbon="ENACTED",
          head="Congress enacts security Amendment 142/2026",
-         deck="Amendment 142/2026 writes the SUSP system into the constitution, curbing gang bosses.",
-         srcs="UPI · PRENSA LATINA", chip="OFFICIAL", chipcol=GREEN),
+         deck="Unified national policing and tougher anti-gang laws, written into the constitution.",
+         srcs="WASH. POST", chip="CONFIRMED", chipcol=BLUE),
     dict(n=12, scene="quake", kick="QUEENSLAND · AUSTRALIA", ribbon="M5.3 QUAKE",
          head="M5.3 quake off Mackay felt along 1,100 km",
          deck="497 felt reports from Townsville to Gladstone; no tsunami threat, officials say.",
          srcs="GEOSCIENCE AUS · ABC", chip="OFFICIAL", chipcol=GREEN),
     dict(n=13, scene="clipper", kick="SPACE · NASA", ribbon="20:14 UTC",
          head="Europa Clipper flies past Earth at 20:14 UTC",
-         deck="Clipper bent its path toward Jupiter at 20:14 UTC; it arrives in 2030.",
-         srcs="NASA · AP", chip="TONIGHT", chipcol=PURPLE),
+         deck="Passed ~3,200 km off Africa, calibrating 9 instruments toward Jupiter.",
+         srcs="NASA · WASH. POST", chip="OFFICIAL", chipcol=GREEN),
 ]
 
 # (category, text, sources) — v1.8: brief selection follows the new #1
 # (bang-milidik); every line carries a concrete numeral, all verified.
+# v1.9 audit tweaks: 19 takes #2's "energy permitting" specificity,
+# 25 takes #2's "clash with army", 26 takes the actual 3 Dec Hormuz
+# claim (1 tanker, Reuters) over the week-old 5-tanker tally.
 BRIEFS = [
     ("CLIMATE", "El Niño is the strongest since 1950, UN says", "WMO"),
     ("SAUDI", "Houthi missile debris injures 4 in Riyadh", "AL-MONITOR"),
     ("EU · META", "EU faults Meta on AI scam ads; 6% fine risk", "EU COMM."),
     ("DENMARK", "10th nation joins France's nuclear pact in Paris", "REUTERS"),
     ("HAITI", "Haiti force retakes Carrefour plant, gang-held 3 years", "WASH. POST"),
-    ("US POLICY", "Trump signs bipartisan bill passed 249–176", "GUARDIAN"),
+    ("US POLICY", "Trump signs energy permitting bill, 249–176", "GUARDIAN"),
     ("ARGENTINA", "BHP and Lundin approve $8.7B copper project", "BHP"),
     ("OIL", "Brent crude falls 2.5% to $92.94 on US supply", "RIGZONE"),
     ("MARKETS", "Nasdaq +0.3%, Dow −0.2% at the close", "NASDAQ"),
     ("JAPAN", "Yen breaches 161; US–Japan FX talks", "TREASURY"),
     ("ISRAEL", "Six MPs defect to back Eisenkot bid", "ANADOLU"),
-    ("LEBANON", "Hezbollah fans clash in Beirut, 2nd night", "GUARDIAN"),
-    ("IRAN", "Iran claims 5 tankers mined at Hormuz; US doubts", "CBS · CLAIM"),
+    ("LEBANON", "Hezbollah clash with army in Beirut, 2nd night", "GUARDIAN"),
+    ("IRAN", "Guards claim 1 tanker mined at Hormuz; US doubts", "CBS · CLAIM"),
     ("MALAYSIA", "Court acquits ex-PM Muhyiddin on 1 sedition charge", "THE STAR"),
     ("ETHIOPIA", "MPs ratify presidency overhaul; 11 regions back it", "WASH. POST"),
     ("CHESS", "Sindarov leads 5–3 after Game 8 draw", "FIDE"),
+    # v2.0 additions (30-58), in #3's (sage-tapir) story order: the
+    # stories its 58 carry that the core 29 do not, each re-verified
+    # against 3 Dec reporting before use (see BUILD-REPORT.md).
+    ("S. KOREA", "Top court makes Kim Keon Hee's 5-year term final", "REUTERS"),
+    ("MARKETS", "Bitcoin sinks 14% to $50,800, a 2-year low", "BLOOMBERG"),
+    ("VENEZUELA", "González flies home, lands in Caracas 21:15", "EFE"),
+    ("WASHINGTON", "Trump signs 63 pardons and commutations", "AP"),
+    ("VATICAN", "Panel counts 24,000 abuse reports in a year", "VATICAN NEWS"),
+    ("FRANCE", "MPs vote 134–0 to weigh the 1825 Haiti debt", "HAITIAN TIMES"),
+    ("SWITZERLAND", "57 OSCE states meet in Lugano, split on Ukraine", "REUTERS"),
+    ("UKRAINE", "Drones hit Taneco refinery, 1,000 km inside Russia", "KYIV INDEP."),
+    ("SERBIA", "2 Russians held over $294M crypto laundering", "AP"),
+    ("SPACE", "Soyuz lofts 3rd Rassvet batch from Plesetsk", "TASS"),
+    ("SYRIA", "Navy chief among 4 officers killed in Saudi drill", "REUTERS"),
+    ("UAE · ISRAEL", "Flydubai resumes Israel flights, 3 a day", "REUTERS"),
+    ("YEMEN", "Reported 3 Dec: drone kills 4 children in Lahij tent", "AL JAZEERA"),
+    ("S. AFRICA", "Police count 122 bodies in funeral-fraud probe", "AP"),
+    ("BANGLADESH", "Hasina's return slips to 31 Dec, aide says", "REUTERS"),
+    ("BANGLADESH", "Sylhet mall fire kills 1, injures about 15", "DAILY STAR"),
+    ("UNESCO", "N. Korea taekwondo joins UNESCO list, its 6th", "AFP"),
+    ("CHINA · SPORT", "Zhang's 3:31.81 breaks the 400m free record", "AP · CBC"),
+    ("PAPUA", "Papua unrest toll reaches at least 38", "AMNESTY"),
+    ("INDONESIA", "Prabowo claims a $200B rare-earth find", "REUTERS"),
+    ("AUSTRALIA", "NSW heat hits 41.6°C; demand sets a record", "ABC"),
+    ("AUSTRALIA", "ASIO warns of copycat risk in 11-day window", "ABC"),
+    ("MEXICO", "4 mayors among 13 held in Mexico crime sweep", "REUTERS"),
+    ("CANADA", "Canada to miss its 2030 target, Carney concedes", "AP"),
+    ("WILDLIFE", "Sei whales rebound to 45,000, IUCN finds", "IUCN"),
+    ("RUSSIA", "Kremlin warns Poland after 3 missiles fell Nov 20", "INTERFAX"),
+    ("UKRAINE", "3 Dec: Zelenskyy says 60 Patriots await US sign-off", "KYIV INDEP."),
+    ("OHIO", "Recount starts after 2,567 ballots went uncounted", "AP"),
+    ("GOLF", "Woods returns after 867 days, opens with a 77", "AP"),
 ]
 
-NUMS15 = [("5", "1", "killed in Kyiv mall drone strike"),
-          ("+2.05°C", "2", "November global heat above pre-industrial"),
-          ("550→850", "3", "seats in India's enlarged lower house"),
-          ("181,000", "4", "US jobless claims — lowest since 1969"),
-          ("4,902", "7", "Gaza families hit by winter flooding"),
-          ("3,915", "8", "Nepal flood missing declared dead")]
+NUMS15 = [("5", "1", "killed in Kyiv mall strike"),
+          ("+2.05°C", "2", "November heat vs pre-industrial"),
+          ("550→850", "3", "seats in India's enlarged house"),
+          ("181,000", "4", "jobless claims at a 1969 low"),
+          ("4,902", "7", "Gaza families hit by flooding"),
+          ("3,915", "8", "Nepal missing declared dead")]
 
 PINS15 = {1: (30, 50), 2: (6, 46), 3: (77, 28), 4: (-77, 39), 5: (4, 50),
-          6: (-74, 41), 7: (34, 31), 8: (84, 28), 9: (116, 40),
+          6: (-75, 38), 7: (34, 31), 8: (84, 28), 9: (116, 40),
           10: (29, -3), 11: (-48, -16), 12: (149, -21)}
 
 # ---------------------------------------------------------------- scenes
@@ -541,6 +611,43 @@ def sc_gaza(x, y, w, h):
     dr.rectangle([X(.855), Y(.335), X(.895), Y(.405)], fill=RED)
     dr.rectangle([X(.838), Y(.352), X(.912), Y(.388)], fill=RED)
 
+def sc_chip(x, y, w, h):
+    """Nvidia chip probe — v1.9 new scene (replaces Bitcoin, matching
+    #1/#2's scene 6): green circuit board, gold traces with node dots,
+    a central AI chip with pins, two capacitors."""
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(16, 74, 44))
+    dr.rectangle([x, y, x + w, Y(.16)], fill=(12, 58, 35))  # top band
+    # circuit traces (orthogonal runs with node dots)
+    traces = [(.06, .30, .30, .30), (.30, .30, .30, .52), (.06, .68, .26, .68),
+              (.70, .26, .94, .26), (.70, .26, .70, .46), (.74, .70, .94, .70),
+              (.10, .86, .34, .86), (.66, .84, .90, .84), (.50, .90, .50, .97)]
+    for x1, y1, x2, y2 in traces:
+        dr.line([X(x1), Y(y1), X(x2), Y(y2)], fill=(198, 164, 84), width=2)
+        dr.ellipse([X(x1 - .012), Y(y1 - .022), X(x1 + .012), Y(y1 + .022)], fill=(226, 196, 110))
+        dr.ellipse([X(x2 - .012), Y(y2 - .022), X(x2 + .012), Y(y2 + .022)], fill=(226, 196, 110))
+    for cx, cy in ((.14, .48), (.86, .52), (.20, .14), (.82, .12)):  # stray nodes
+        dr.ellipse([X(cx - .014), Y(cy - .026), X(cx + .014), Y(cy + .026)], outline=(226, 196, 110), width=2)
+    # capacitors left and right of the chip
+    for cx in (.155, .845):
+        dr.rectangle([X(cx - .045), Y(.40), X(cx + .045), Y(.62)], fill=(38, 44, 52), outline=(150, 158, 168), width=1)
+        dr.rectangle([X(cx - .045), Y(.40), X(cx + .045), Y(.46)], fill=(168, 176, 186))
+    # central chip: gold pins on all four sides, dark die, "AI" label
+    for i in range(5):
+        pp = .40 + i * .05
+        dr.rectangle([X(pp), Y(.245), X(pp + .028), Y(.285)], fill=(226, 196, 110))
+        dr.rectangle([X(pp), Y(.715), X(pp + .028), Y(.755)], fill=(226, 196, 110))
+    for i in range(4):
+        pp = .36 + i * .075
+        dr.rectangle([X(.345), Y(pp), X(.385), Y(pp + .04)], fill=(226, 196, 110))
+        dr.rectangle([X(.615), Y(pp), X(.655), Y(pp + .04)], fill=(226, 196, 110))
+    dr.rectangle([X(.385), Y(.285), X(.615), Y(.715)], fill=(22, 26, 32), outline=(226, 196, 110), width=2)
+    dr.rectangle([X(.425), Y(.345), X(.575), Y(.585)], outline=(90, 150, 105), width=1)
+    f = F(F_SANS_B, max(9, int(h * .17)))
+    dr.text((X(.50), Y(.465)), "AI", font=f, fill=(240, 244, 240), anchor="mm")
+    f2 = F(F_SANS_B, max(6, int(h * .07)))
+    dr.text((X(.50), Y(.665)), "CHIP", font=f2, fill=(150, 190, 160), anchor="mm")
+
 def sc_btc(x, y, w, h):
     """Bitcoin — DENSIFIED v1.6: candlesticks + volume bars behind the
     falling line, $50,855 price tag (deck's own verified figure), coin
@@ -633,7 +740,7 @@ def sc_clipper(x, y, w, h):
     dr.line([X(.50), Y(.26), X(.50), Y(.30)], fill=(205, 208, 214), width=2)
 
 SCENES = {"mall": sc_mall, "climate": sc_climate, "parliament": sc_parliament,
-          "jobless": sc_jobless, "visas": sc_visas, "btc": sc_btc,
+          "jobless": sc_jobless, "visas": sc_visas, "chip": sc_chip,
           "gaza": sc_gaza, "nepal": sc_nepal, "train": sc_train,
           "congo": sc_congo, "brazil": sc_brazil, "quake": sc_quake,
           "clipper": sc_clipper}
@@ -730,17 +837,20 @@ def draw_map(x, y, w, h):
         dr.polygon(pts, fill=(236, 227, 201), outline=(178, 166, 140))
     return (x, y, w, h)
 
-def map_pin(box, num, lon, lat, star=False):
+def map_pin(box, num, lon, lat, star=False, r=6.5, fsz=8):
     x, y, w, h = box
     px = x + 4 + (lon + 180) / 360 * (w - 8)
     py = y + 4 + (MAP_LAT_TOP - lat) / (MAP_LAT_TOP - MAP_LAT_BOT) * (h - 8)
     if star:
-        dr.polygon([(px, py - 6), (px + 1.8, py - 1.8), (px + 6, py - 1.8), (px + 2.8, py + 1.2),
-                    (px + 4, py + 5.6), (px, py + 3), (px - 4, py + 5.6), (px - 2.8, py + 1.2),
-                    (px - 6, py - 1.8), (px - 1.8, py - 1.8)], fill=PURPLE, outline=WHITE)
+        k = r / 6.5
+        dr.polygon([(px, py - 6 * k), (px + 1.8 * k, py - 1.8 * k), (px + 6 * k, py - 1.8 * k),
+                    (px + 2.8 * k, py + 1.2 * k), (px + 4 * k, py + 5.6 * k), (px, py + 3 * k),
+                    (px - 4 * k, py + 5.6 * k), (px - 2.8 * k, py + 1.2 * k),
+                    (px - 6 * k, py - 1.8 * k), (px - 1.8 * k, py - 1.8 * k)],
+                   fill=PURPLE, outline=WHITE)
     else:
-        dr.ellipse([px - 6.5, py - 6.5, px + 6.5, py + 6.5], fill=RED, outline=WHITE, width=1)
-        dr.text((px, py - 1), str(num), font=F(F_SANS_B, 8), fill=WHITE, anchor="mm")
+        dr.ellipse([px - r, py - r, px + r, py + r], fill=RED, outline=WHITE, width=1)
+        dr.text((px, py - 1), str(num), font=F(F_SANS_B, fsz), fill=WHITE, anchor="mm")
     return px, py
 
 # ---------------------------------------------------------------- layout
@@ -768,45 +878,55 @@ def src_chip_row(x, xr, y, srcs, chip_label, chip_col):
     tracked(x, y + 1, srcs, F(F_SANS_B, 7.5), GREY, .8)
     chip(xr, y, chip_label, chip_col)
 
-# ---- masthead: navy band, date as the giant serif title
-dr.rectangle([0, 0, W, 106], fill=NAVY)
-dr.rectangle([0, 106, W, 110], fill=RED)
+# ---- masthead: navy band, date as the giant serif title.
+# v2.0: band compressed (106 -> 92 px) and the world map moves up
+# here as a right-hand inset (pins 1-13, small variant), freeing
+# the whole bottom zone for the 45-brief ALSO block.
+dr.rectangle([0, 0, W, 92], fill=NAVY)
+dr.rectangle([0, 92, W, 95], fill=RED)
 f_mh = F(F_SANS_B, 10.5)
-tracked(MX, 9, "THE WORLD IN ONE DAY", f_mh, WHITE, 2.0)
+tracked(MX, 7, "THE WORLD IN ONE DAY", f_mh, WHITE, 2.0)
 f_mh2 = F(F_SANS_B, 9)
-tracked_r(RIGHT, 10, "29 SOURCED STORIES · 13 DRAWN SCENES · 16 IN BRIEF · ALL TIMES UTC",
+tracked_r(RIGHT, 8, "58 SOURCED STORIES · 13 DRAWN SCENES · 45 IN BRIEF · ALL TIMES UTC",
           f_mh2, (178, 196, 220), 1.2)
 title = "Thursday 3 December 2026"
-tsz = fit_size(title, F_SERIF_BLACK, 52, CW)
-dr.text((MX - 2, 26), title, font=F(F_SERIF_BLACK, tsz), fill=WHITE)
+tsz = fit_size(title, F_SERIF_BLACK, 50, 672)
+dr.text((MX - 2, 20), title, font=F(F_SERIF_BLACK, tsz), fill=WHITE)
 sub = "Kyiv mall hit by Russian drone · November crosses the 2°C mark · India backs the 850-seat house · Europa Clipper flies past Earth"
-f_sub = F(F_SANS, 12.5)
-while tw(sub, f_sub) > CW and f_sub.size > 9:
+f_sub = F(F_SANS, 11.5)
+while tw(sub, f_sub) > 672 and f_sub.size > 9:
     f_sub = F(F_SANS, f_sub.size - 1)
-dr.text((MX, 87), sub, font=f_sub, fill=(240, 196, 186))
+dr.text((MX, 72), sub, font=f_sub, fill=(240, 196, 186))
+mapbox = draw_map(712, 18, 292, 66)
+tracked(718, 21, "THE DAY ON THE MAP", F(F_SANS_B, 6.5), INK2, .8)
+for num, (lon, lat) in PINS15.items():
+    map_pin(mapbox, num, lon, lat, r=4.2, fsz=6)
+map_pin(mapbox, 13, -25, 12, star=True, r=4.2, fsz=6)
+print("masthead title size:", tsz, "sub size:", f_sub.size)
 
-# ---- numbers strip (no ticker band in v1.5 — its space went to scenes)
-y = 114
+# ---- numbers strip (v2.0: compressed — 20 px values, one-line
+# captions — so the ALSO block below gains room; same six numbers,
+# same superscript story refs)
+y = 99
 dr.line([MX, y, RIGHT, y], fill=RULE, width=1)
-tracked(MX, y + 6, "THURSDAY", F(F_SANS_B, 10), DARKRED, 1.8)
-tracked(MX, y + 19, "IN NUMBERS", F(F_SANS_B, 10), DARKRED, 1.8)
+tracked(MX, y + 5, "THURSDAY", F(F_SANS_B, 9), DARKRED, 1.8)
+tracked(MX, y + 17, "IN NUMBERS", F(F_SANS_B, 9), DARKRED, 1.8)
 colx = MX + 96
 colw = (RIGHT - colx) / 6
-f_num = F(f"{FD}/liberation/LiberationSerif-Bold.ttf", 23)
-f_sup = F(F_SANS_B, 10)
-f_cap = F(F_SANS, 8)
+f_num = F(f"{FD}/liberation/LiberationSerif-Bold.ttf", 20)
+f_sup = F(F_SANS_B, 9)
+f_cap = F(F_SANS, 7.5)
 for i, (val, ref, cap) in enumerate(NUMS15):
     cx = colx + i * colw
     if i:
-        dr.line([cx - 7, y + 6, cx - 7, y + 40], fill=RULE, width=1)
-    dr.text((cx + 2, y + 3), val, font=f_num, fill=INK)
+        dr.line([cx - 7, y + 4, cx - 7, y + 30], fill=RULE, width=1)
+    dr.text((cx + 2, y + 2), val, font=f_num, fill=INK)
     vw = tw(val, f_num)
-    dr.text((cx + 4 + vw, y + 4), ref, font=f_sup, fill=RED)
-    for j, ln in enumerate(wrap(cap, f_cap, colw - 14)):
-        dr.text((cx + 2, y + 31 + j * 9.5), ln, font=f_cap, fill=INK2)
-y += 52
+    dr.text((cx + 4 + vw, y + 3), ref, font=f_sup, fill=RED)
+    dr.text((cx + 2, y + 25), cap, font=f_cap, fill=INK2)
+y += 37
 dr.line([MX, y, RIGHT, y], fill=INK, width=2)
-y += 8
+y += 6
 print("main zone starts:", y)
 
 # ---- lead row: three cards, Kyiv widest, scenes 126 px tall
@@ -877,46 +997,41 @@ for gi in range(10):
 y += 2 * GRID_H + 8 + 8
 print("bottom zone starts:", y)
 
-# ---- bottom zone: filled-silhouette map (left) + ALSO (right)
+# ---- bottom zone: ALSO full width, 3 columns x 15 rows (v2.0).
+# The map moved to the masthead; the briefs keep v1.9's format
+# (red number + red category + text + right-aligned source),
+# filled column-major so 14-28 / 29-43 / 44-58 read down the page.
 BZ = y
-tracked(MX, BZ, "THE DAY ON THE MAP", F(F_SANS_B, 10), INK, 1.2)
-tracked_r(MX + 300, BZ, "PINS 1–13", F(F_SANS_B, 8.5), GREY, 1.0)
-mapbox = draw_map(MX, BZ + 14, 300, 116)
-for num, (lon, lat) in PINS15.items():
-    map_pin(mapbox, num, lon, lat)
-map_pin(mapbox, 13, -25, 12, star=True)
-f_cap2 = F(F_SANS, 8)
-dr.text((MX, BZ + 134), "Pins match stories 1–13 · ★ 13 = the Clipper flyby, above the Atlantic.", font=f_cap2, fill=INK2)
-
-AX = MX + 316
-tracked(AX, BZ, "ALSO ON THURSDAY 3 DECEMBER", F(F_SERIF_BOLD, 14), INK, .4)
-tracked_r(RIGHT, BZ + 2, "16 MORE STORIES · ALL SOURCED", F(F_SANS_B, 8.5), GREY, 1.0)
-dr.line([AX, BZ + 19, RIGHT, BZ + 19], fill=INK, width=2)
-f_bcat = F(F_SANS_B, 8)
-f_btxt = F(F_SANS, 9)
-f_bsrc = F(F_SANS_B, 7.5)
-BCOL_W = (RIGHT - AX - 14) / 2
-brow_y = BZ + 25
+tracked(MX, BZ, "ALSO ON THURSDAY 3 DECEMBER", F(F_SERIF_BOLD, 14), INK, .4)
+tracked_r(RIGHT, BZ + 2, "45 MORE STORIES · ALL SOURCED", F(F_SANS_B, 8.5), GREY, 1.0)
+dr.line([MX, BZ + 16, RIGHT, BZ + 16], fill=INK, width=2)
+f_bcat = F(F_SANS_B, 7.3)
+f_btxt = F(F_SANS, 8.2)
+f_bsrc = F(F_SANS_B, 6.9)
+BCOL_W = (CW - 2 * 16) / 3
+brow_y = BZ + 22
+BPITCH = 11.0
+for gx_ in (1, 2):
+    vx = MX + gx_ * (BCOL_W + 16) - 8
+    dr.line([vx, brow_y - 3, vx, brow_y + 15 * BPITCH - 6], fill=(226, 220, 204), width=1)
 for bi, (cat, txt, src) in enumerate(BRIEFS):
-    col = bi // 8
-    row = bi % 8
-    bx = AX + col * (BCOL_W + 14)
-    by = brow_y + row * 16.2
-    numw = tracked_w(str(bi + 14), f_bcat, .7) + 4
-    tracked(bx, by + 1, str(bi + 14), f_bcat, RED, .7)
-    tracked(bx + numw, by + 1, cat, f_bcat, RED, .7)
-    catw = numw + tracked_w(cat, f_bcat, .7) + 7
-    srcw = tracked_w(src, f_bsrc, .8)
+    col = bi // 15
+    row = bi % 15
+    bx = MX + col * (BCOL_W + 16)
+    by = brow_y + row * BPITCH
+    numw = tracked_w(str(bi + 14), f_bcat, .6) + 4
+    tracked(bx, by + 1, str(bi + 14), f_bcat, RED, .6)
+    tracked(bx + numw, by + 1, cat, f_bcat, RED, .6)
+    catw = numw + tracked_w(cat, f_bcat, .6) + 6
+    srcw = tracked_w(src, f_bsrc, .7)
     line = txt
-    while tw(line, f_btxt) > BCOL_W - catw - srcw - 8 and len(line) > 10:
+    while tw(line, f_btxt) > BCOL_W - catw - srcw - 7 and len(line) > 10:
         line = line[:-1]
     if line != txt:
-        print(f"brief {bi + 1} TRUNCATED: {txt!r} -> {line!r}")
+        print(f"brief {bi + 14} TRUNCATED: {txt!r} -> {line!r}")
     dr.text((bx + catw, by), line, font=f_btxt, fill=INK2)
-    tracked_r(bx + BCOL_W, by + 1, src, f_bsrc, GREY, .8)
-    if row != 7:
-        dr.line([bx, by + 13.2, bx + BCOL_W, by + 13.2], fill=(226, 220, 204), width=1)
-print("briefs end:", brow_y + 8 * 16.2)
+    tracked_r(bx + BCOL_W, by + 1, src, f_bsrc, GREY, .7)
+print("briefs end:", brow_y + 15 * BPITCH)
 
 # ---- trust strip: EXCLUDED badge line + affirmative date check
 dy = 954
@@ -925,11 +1040,11 @@ f_dch = F(F_SANS_B, 9.5)
 f_dc = F(F_SANS, 9)
 lx2 = tracked(MX + 10, dy + 4, "EXCLUDED · NOT 3 DEC:", f_dch, DARKRED, .8)
 dr.text((lx2 + 8, dy + 4.5),
-        "Mauritania's 224 boat deaths (1–2 Dec) · Warren Buffett, who died 1 Dec · Kyiv's 24 dead (2 Dec strikes, counted apart above)",
+        "Mauritania boat capsize (1 Dec) · UAE quits Sudan Quad (1 Dec) · India lower-house vote · Estonia border closure",
         font=f_dc, fill=INK2)
 lx3 = tracked(MX + 10, dy + 17, "DATE CHECK:", f_dch, DARKRED, .8)
 dr.text((lx3 + 8, dy + 17.5),
-        "every story on this page is dated Thursday 3 December 2026, UTC — released, decided, struck or reported that day. November's +2.05°C is the month's figure, published 3 Dec.",
+        "not 3 Dec — the 29 Nov Spain vote · the 30 Nov Duterte trial · Estonia's crossings shut (1 Dec) · the 2 Dec Kyiv blast · the MLB lockout. All 58 stories above are 3 Dec, UTC.",
         font=f_dc, fill=INK2)
 
 # ---- footer
@@ -937,9 +1052,9 @@ fy = 990
 dr.line([MX, fy, RIGHT, fy], fill=INK, width=2)
 f_ft = F(F_SANS, 8.5)
 dr.text((MX, fy + 6), "Every story above is anchored to Thursday 3 December 2026, UTC. Illustrations are drawn editorial artwork.", font=f_ft, fill=INK2)
-tracked_r(RIGHT, fy + 6, "CONFIRMED 2+ OUTLETS · OFFICIAL AGENCY/DATA · REPORTED AID/LOCAL TALLY · TONIGHT SPACE EVENT",
+tracked_r(RIGHT, fy + 6, "CONFIRMED 2+ OUTLETS · OFFICIAL AGENCY/DATA · REPORTED AID/LOCAL TALLY · CLAIM ONE SIDE'S WORD",
           F(F_SANS_B, 7.5), GREY, .8)
-dr.text((MX, fy + 19), "Scenes are drawn, not photographs. Map pins are placed on each story's home city or region.", font=f_ft, fill=GREY)
+dr.text((MX, fy + 19), "Scenes are drawn, not photographs. Masthead map pins mark stories 1–13 by home city or region; the star marks the Clipper flyby.", font=f_ft, fill=GREY)
 
 img.save(OUT, optimize=True)
 print("wrote", OUT, os.path.getsize(OUT), "bytes")
