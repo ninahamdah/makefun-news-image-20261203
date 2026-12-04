@@ -1,25 +1,34 @@
 #!/usr/bin/env python3
-"""Draw Yuri's News Image 3 Dec candidate v1.5: the FRONT PAGE, second pass.
+"""Draw Yuri's News Image 3 Dec candidate v1.8: the FRONT PAGE, brief pass.
 
 One page, 1024x1024, classic newspaper front page (system modelled on
-the current #1 leaderboard entry's page, as in v1.4). v1.5 applies the
-ranked fixes from the v1.4-vs-#1 gap analysis (v14-vs-top1-GAPS.md):
+the #1 leaderboard entry's page, as in v1.4-v1.6). v1.8 is identical to
+v1.7 except the ALSO brief selection, which now follows the NEW #1
+(bang-milidik): its 16 brief topics in its order (14-29), our own
+wording, every brief carrying a verified concrete numeral.
+v1.7 was a revision pass on v1.6 modelled on that same #1
+(bang-milidik, 99.1962%), whose page matches ours structurally;
+the pass was execution details:
 
-- Selection: the five verified #1 stories join as scenes (US jobless
-  181,000; EU 8-step Russian visa curb; Nepal 3,915 declared dead;
-  Brazil Amendment 142/2026; Australia M5.3 Mackay quake); Ituri is
-  swapped for #1's verified South Kivu item (1,725 into Burundi, IRC).
-  Papua, Serbia and Seoul drop to briefs; Epstein leaves the page.
-- Brent corrected: no longer a scene claiming "tops $96"; it runs as a
-  brief with the verified close — falls 2.5% to $92.94 (Reuters).
-- Kyiv lead names the Oasis mall and carries the 30+ hurt figure.
-- Trust strip: a one-line EXCLUDED · NOT 3 DEC badge line (off-page
-  stories only) plus a short affirmative date-check line.
-- Every brief now carries a concrete numeral.
-- Art: the ticker band is deleted; the freed space goes to taller
-  scenes (leads ~126 px, grid ~76 px); Kyiv, Climate, India and Congo
-  are redrawn with richer multi-element art; the dot-matrix map is
-  replaced by filled continent silhouettes with numbered pins.
+- Kyiv toll VERIFIED at five: KMVA and Mayor Klitschko raised the
+  Dec 3 Oasis mall attack toll from four to five killed, 31 injured
+  (ZMINA, SOFX, RFE/RL, 3-4 Dec). Lead ribbon/headline/body and the
+  numbers strip move 4 -> 5; sources become KYIV POST · KCMA.
+- Kyiv lead scene: curved grey smoke plume + roof flames added.
+- Climate lead scene: globe replaced by the #1-style data-viz chart —
+  November anomaly bars 2015-2026, cold-to-hot, dashed 2C line,
+  thermometer-bulb marker on the 2026 bar.
+- Gaza scene: repainted in the new #1's muted blue-grey winter-storm
+  palette (grey-blue tents, rain, flood water, somber sky).
+- Kim train scene: smoke trail + platform details (flattest scene).
+- Every scene is now drawn on its own layer and pasted clipped to
+  its box (draw_scene), so no element can spill outside its card —
+  the structural containment fix first made in v1.5, re-applied here
+  (the v1.6 fork predated it: Clipper limb, Nepal cap, old climate
+  sun rays all painted past their boxes).
+
+Same 29 stories, same layout, same scene boxes (leads 126 px, grid
+76 px); all other copy/numbers/sources unchanged from v1.6.
 
 Deterministic: pure PIL primitive drawing, fixed data, no randomness
 (the one star field uses a fixed seed), no clock, no network.
@@ -124,11 +133,11 @@ def chip(x_right, y, label, color):
 # Content: the team's verified set with the v1.3 corrections, plus the
 # five gap-verified #1 stories (see BUILD-REPORT.md for sources).
 PAGE = [
-    dict(n=1, scene="mall", kick="UKRAINE · WAR", ribbon="4 KILLED",
-         head="Drone strike hits Kyiv's Oasis mall, killing 4",
-         body="A Russian drone hit the Oasis mall in Kyiv's Obolon district minutes after an all-clear, killing four people. Officials say 30+ were hurt across the city, about 20 of them in hospital. The toll is counted apart from Wednesday's 24 dead.",
+    dict(n=1, scene="mall", kick="UKRAINE · WAR", ribbon="5 KILLED",
+         head="Drone strike hits Kyiv's Oasis mall, killing five",
+         body="A Russian drone hit the Oasis mall in Kyiv's Obolon district minutes after an all-clear. The toll rose from four to five killed; 31 were hurt across the city, about 20 of them in hospital. Wednesday's 24 dead are counted apart.",
          why="WHY IT MATTERS: a mall strike in the morning widens the war's civilian toll.",
-         srcs="REUTERS · AP", chip="CONFIRMED", chipcol=BLUE),
+         srcs="KYIV POST · KCMA", chip="CONFIRMED", chipcol=BLUE),
     dict(n=2, scene="climate", kick="GLOBAL · CLIMATE", ribbon="+2.05°C",
          head="November averages +2.05°C — first month past 2°C",
          body="The WMO confirmed November averaged +2.05°C above the pre-industrial baseline — the first single month past +2°C. It ties the peak to the strongest El Niño since 1950, now building in the Pacific.",
@@ -181,27 +190,28 @@ PAGE = [
          srcs="NASA · AP", chip="TONIGHT", chipcol=PURPLE),
 ]
 
-# (category, text, sources) — every line carries a concrete numeral.
+# (category, text, sources) — v1.8: brief selection follows the new #1
+# (bang-milidik); every line carries a concrete numeral, all verified.
 BRIEFS = [
-    ("LEBANON", "UN report counts 3,798 dead in Lebanon war", "UN · REUTERS"),
-    ("SAUDI", "Houthi missile debris injures 4 in Riyadh", "REUTERS"),
-    ("CHIPS", "Huang admits chip smuggling; 400 servers traced", "REUTERS · AP"),
-    ("VENEZUELA", "González returns after 27 months in exile", "AP"),
-    ("CANADA", "Carney concedes 2030 target; track is a 25% cut", "AP"),
-    ("SEOUL", "Court upholds Kim Keon Hee's 5-year term", "YONHAP · REUTERS"),
-    ("PAPUA", "Papua unrest toll reaches at least 17 dead", "GUARDIAN · AP"),
-    ("SERBIA", "Serbia arrests 2 Russians in $294M crypto case", "AP · REUTERS"),
-    ("OIL", "Brent crude falls 2.5% to $92.94 on US supply", "REUTERS"),
-    ("HORMUZ", "1 tanker hit near the Strait of Hormuz", "REUTERS"),
-    ("IRAN", "Iran inflation reaches 85.8% as blockade looms", "REUTERS"),
-    ("UNESCO", "Baklava joins UNESCO list; Türkiye's tally hits 34", "ANADOLU"),
-    ("US POLICY", "US sets 1st federal ultra-processed food definition", "AP"),
-    ("PACIFIC", "Bougainville assembly votes 81–25", "PINA"),
-    ("PACIFIC", "Marape offers Bougainville a 15-year path", "PINA"),
-    ("CHILE", "Colo Colo rout O'Higgins 5–2 in Chile", "REUTERS"),
+    ("CLIMATE", "El Niño is the strongest since 1950, UN says", "WMO"),
+    ("SAUDI", "Houthi missile debris injures 4 in Riyadh", "AL-MONITOR"),
+    ("EU · META", "EU faults Meta on AI scam ads; 6% fine risk", "EU COMM."),
+    ("DENMARK", "10th nation joins France's nuclear pact in Paris", "REUTERS"),
+    ("HAITI", "Haiti force retakes Carrefour plant, gang-held 3 years", "WASH. POST"),
+    ("US POLICY", "Trump signs bipartisan bill passed 249–176", "GUARDIAN"),
+    ("ARGENTINA", "BHP and Lundin approve $8.7B copper project", "BHP"),
+    ("OIL", "Brent crude falls 2.5% to $92.94 on US supply", "RIGZONE"),
+    ("MARKETS", "Nasdaq +0.3%, Dow −0.2% at the close", "NASDAQ"),
+    ("JAPAN", "Yen breaches 161; US–Japan FX talks", "TREASURY"),
+    ("ISRAEL", "Six MPs defect to back Eisenkot bid", "ANADOLU"),
+    ("LEBANON", "Hezbollah fans clash in Beirut, 2nd night", "GUARDIAN"),
+    ("IRAN", "Iran claims 5 tankers mined at Hormuz; US doubts", "CBS · CLAIM"),
+    ("MALAYSIA", "Court acquits ex-PM Muhyiddin on 1 sedition charge", "THE STAR"),
+    ("ETHIOPIA", "MPs ratify presidency overhaul; 11 regions back it", "WASH. POST"),
+    ("CHESS", "Sindarov leads 5–3 after Game 8 draw", "FIDE"),
 ]
 
-NUMS15 = [("4", "1", "killed in Kyiv mall drone strike"),
+NUMS15 = [("5", "1", "killed in Kyiv mall drone strike"),
           ("+2.05°C", "2", "November global heat above pre-industrial"),
           ("550→850", "3", "seats in India's enlarged lower house"),
           ("181,000", "4", "US jobless claims — lowest since 1969"),
@@ -247,9 +257,21 @@ def sc_mall(x, y, w, h):
     dr.rectangle([dx - 8, dy - 3.5, dx + 8, dy + 3.5], fill=INK)  # drone
     dr.line([dx - 12, dy - 7, dx + 12, dy - 7], fill=INK, width=2)
     dr.line([dx - 12, dy + 7, dx + 12, dy + 7], fill=INK, width=2)
-    # smoke first, then the burst on top of it at the impact point
-    for ex, ey in ((.56, .11), (.63, .16)):
-        dr.ellipse([X(ex - .045), Y(ey - .04), X(ex + .045), Y(ey + .04)], fill=(105, 105, 108))
+    # v1.7: curved grey smoke plume rising from the impact point and
+    # bending right (as the new #1's Kyiv scene), flames at its base,
+    # then the burst on top. All puffs stay inside the box.
+    for cu, cv, ru, rv, g in ((.42, .25, .045, .070, 92),
+                              (.46, .185, .060, .095, 104),
+                              (.515, .13, .075, .110, 116),
+                              (.585, .10, .090, .100, 128),
+                              (.66, .085, .100, .085, 140),
+                              (.735, .08, .105, .075, 152)):
+        dr.ellipse([X(cu - ru), Y(cv - rv), X(cu + ru), Y(cv + rv)], fill=(g, g, g + 4))
+    for fx, fh in ((.355, .115), (.445, .09)):  # flame tongues on the roof
+        dr.polygon([(X(fx - .020), Y(.345)), (X(fx), Y(.345 - fh)), (X(fx + .020), Y(.345))],
+                   fill=(232, 110, 40))
+        dr.polygon([(X(fx - .010), Y(.345)), (X(fx), Y(.345 - fh * .55)), (X(fx + .010), Y(.345))],
+                   fill=(245, 190, 70))
     bx, by = X(.40), Y(.29)
     star = []
     for i in range(10):
@@ -270,35 +292,40 @@ def sc_mall(x, y, w, h):
         dr.ellipse([X(wx - .014), Y(.703), X(wx + .014), Y(.727)], fill=(200, 200, 200))
 
 def sc_climate(x, y, w, h):
-    """Climate — redrawn: shaded globe, ticks thermometer, sun, melt drip."""
-    import math
+    """Climate — v1.7 data-viz (as both #1 entries): November anomaly
+    bars 2015-2026 on a dark panel, cold-to-hot colour progression,
+    dashed 2°C line, thermometer bulb on the highlighted 2026 bar."""
     X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(250, 236, 205))
-    # globe with two-tone continents and shading
-    dr.ellipse([X(.04), Y(.06), X(.60), Y(.94)], fill=(86, 140, 190))
-    dr.ellipse([X(.04), Y(.06), X(.60), Y(.94)], outline=(60, 105, 150), width=2)
-    dr.polygon([(X(.13), Y(.26)), (X(.30), Y(.17)), (X(.36), Y(.30)), (X(.28), Y(.42)), (X(.16), Y(.40))], fill=(96, 160, 96))
-    dr.polygon([(X(.22), Y(.50)), (X(.33), Y(.47)), (X(.35), Y(.66)), (X(.25), Y(.74))], fill=(76, 138, 80))
-    dr.polygon([(X(.40), Y(.24)), (X(.55), Y(.22)), (X(.57), Y(.38)), (X(.45), Y(.44)), (X(.39), Y(.34))], fill=(96, 160, 96))
-    dr.polygon([(X(.44), Y(.52)), (X(.54), Y(.54)), (X(.52), Y(.68)), (X(.43), Y(.62))], fill=(120, 172, 100))
-    dr.pieslice([X(.13), Y(.045), X(.51), Y(.30)], 180, 360, fill=(240, 246, 250))  # polar cap
-    dr.arc([X(.06), Y(.08), X(.58), Y(.92)], 100, 250, fill=(150, 195, 230), width=3)  # sheen
-    # melt drip under globe
-    dr.polygon([(X(.30), Y(.94)), (X(.325), Y(.94)), (X(.312), Y(1.0))], fill=(86, 140, 190))
-    # thermometer with scale ticks
-    dr.rectangle([X(.755), Y(.08), X(.825), Y(.64)], outline=INK2, width=3)
-    dr.rectangle([X(.768), Y(.22), X(.812), Y(.64)], fill=RED)
-    for i in range(4):
-        yy = .16 + i * .11
-        dr.line([X(.825), Y(yy), X(.855), Y(yy)], fill=INK2, width=2)
-    dr.ellipse([X(.70), Y(.58), X(.88), Y(.95)], fill=RED)
-    dr.ellipse([X(.725), Y(.63), X(.855), Y(.90)], fill=(215, 70, 70))
-    # sun with rays
-    dr.ellipse([X(.885), Y(.03), X(.975), Y(.20)], fill=(245, 190, 70))
-    for i in range(8):
-        a = i * math.pi / 4
-        dr.line([X(.93 + .045 * math.cos(a)), Y(.115 + .075 * math.sin(a)),
-                 X(.93 + .062 * math.cos(a)), Y(.115 + .105 * math.sin(a))], fill=(230, 150, 40), width=2)
+    dr.rectangle([x, y, x + w, y + h], fill=(19, 28, 52))
+    base, top = .86, .17                     # bar bottoms / tallest top
+    vals = [.30, .33, .315, .375, .42, .465, .525, .575, .655, .735, .83, .965]
+    cold, mid, hot = (86, 122, 182), (148, 102, 138), (233, 88, 42)
+    def ramp(t):
+        a, b, u = (cold, mid, t * 2) if t < .5 else (mid, hot, (t - .5) * 2)
+        return tuple(int(a[i] + (b[i] - a[i]) * u) for i in range(3))
+    bw = .86 / 12                            # bar pitch, u .07 -> .93
+    for i, v in enumerate(vals):
+        bx = .07 + i * bw
+        bh = (base - top) * v
+        dr.rectangle([X(bx), Y(base - bh), X(bx + bw * .68), Y(base)], fill=ramp(i / 11))
+        if i == 10:                          # pale cap segment on 2025
+            dr.rectangle([X(bx), Y(base - bh), X(bx + bw * .68), Y(base - bh + .035)],
+                         fill=(238, 205, 130))
+    ly = .115                                # dashed 2°C line
+    xx = .045
+    while xx < .965:
+        dr.line([X(xx), Y(ly), X(min(xx + .028, .965)), Y(ly)], fill=(240, 208, 120), width=2)
+        xx += .048
+    f_lab = F(F_SANS_B, max(7, int(h * .075)))
+    dr.text((X(.335), Y(.022)), "2°C LINE", font=f_lab, fill=(240, 208, 120))
+    bx = .07 + 11 * bw                       # 2026 bar: stem + bulb
+    cx = bx + bw * .34
+    dr.line([X(cx), Y(.20), X(cx), Y(.76)], fill=WHITE, width=3)
+    dr.ellipse([X(cx - .030), Y(.685), X(cx + .030), Y(.855)],
+               fill=(233, 60, 38), outline=WHITE, width=2)
+    f_yr = F(F_SANS, max(7, int(h * .068)))
+    for i, lab in ((0, "2015"), (3, "2018"), (6, "2021"), (9, "2024"), (11, "2026")):
+        dr.text((X(.07 + i * bw - .012), Y(.885)), lab, font=f_yr, fill=(198, 206, 218))
 
 def sc_parliament(x, y, w, h):
     """India — redrawn: parliament, tricolour, dotted seats arc."""
@@ -460,97 +487,169 @@ def sc_congo(x, y, w, h):
     dr.text((X(.735), Y(.648)), "BURUNDI", font=f, fill=INK2)
 
 def sc_gaza(x, y, w, h):
+    """Gaza — v1.7 palette pass: the v1.6 composition (ruined skyline,
+    two tent rows, sandbags, flood water) repainted in the new #1's
+    muted blue-grey winter-storm palette — grey-blue tents, dark rain
+    streaks, somber sky, distant hill band. Same story, same box."""
     X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(186, 196, 200))
-    for i in range(6):  # rain
-        xx = .06 + i * .17
-        dr.line([X(xx), Y(.06), X(xx - .03), Y(.20)], fill=(90, 120, 150), width=2)
+    dr.rectangle([x, y, x + w, y + h], fill=(183, 195, 203))
+    dr.rectangle([x, y, x + w, Y(.30)], fill=(163, 177, 189))  # darker storm sky
+    # storm cloud puffs along the top
+    for ex, ey in ((.10, .05), (.26, .09), (.44, .04), (.62, .08), (.80, .05)):
+        dr.ellipse([X(ex - .075), Y(ey - .035), X(ex + .075), Y(ey + .05)], fill=(126, 140, 152))
+    # distant grey-blue hill band (as the new #1's backdrop)
+    dr.polygon([(X(0), Y(.56)), (X(.22), Y(.36)), (X(.48), Y(.47)), (X(.72), Y(.38)),
+                (X(1), Y(.50)), (X(1), Y(.58)), (X(0), Y(.58))], fill=(141, 155, 167))
+    # ruined-building skyline behind the tents (broken tops, dark windows)
+    for bx0, bx1, top, col in ((.02, .20, .30, (124, 138, 150)),
+                               (.24, .34, .38, (108, 122, 136)),
+                               (.56, .72, .34, (124, 138, 150))):
+        dr.polygon([(X(bx0), Y(.54)), (X(bx0), Y(top + .06)), (X(bx0 + .04), Y(top)),
+                    (X(bx0 + .09), Y(top + .05)), (X(bx1 - .03), Y(top + .02)),
+                    (X(bx1), Y(top + .07)), (X(bx1), Y(.54))], fill=col)
+        for wx in (bx0 + .03, bx0 + .09):
+            if wx < bx1 - .02:
+                dr.rectangle([X(wx), Y(top + .12), X(wx + .025), Y(top + .20)], fill=(72, 86, 98))
+    # rain: 14 dark slanted streaks across the whole scene + light ones
+    for i in range(14):
+        xx = .02 + i * .072
+        dr.line([X(xx), Y(.09), X(xx - .028), Y(.26)], fill=(88, 108, 128), width=2)
+    for i in range(7):
+        xx = .06 + i * .14
+        dr.line([X(xx), Y(.30), X(xx - .02), Y(.40)], fill=(150, 168, 180), width=1)
+    # back row of smaller grey-blue tents, then the front row
+    for i, xx in enumerate((.20, .50)):
+        yy = .40 if i == 0 else .38
+        dr.polygon([(X(xx), Y(yy + .20)), (X(xx + .11), Y(yy)), (X(xx + .22), Y(yy + .20))], fill=(186, 197, 203))
+        dr.polygon([(X(xx + .11), Y(yy)), (X(xx + .22), Y(yy + .20)), (X(xx + .11), Y(yy + .20))], fill=(160, 173, 183))
     for i, xx in enumerate((.06, .38, .68)):
         yy = .52 if i != 1 else .46
-        dr.polygon([(X(xx), Y(yy + .26)), (X(xx + .15), Y(yy)), (X(xx + .30), Y(yy + .26))], fill=(232, 226, 210))
-        dr.polygon([(X(xx + .15), Y(yy)), (X(xx + .30), Y(yy + .26)), (X(xx + .15), Y(yy + .26))], fill=(206, 198, 182))
-    dr.rectangle([X(0), Y(.80), X(1), Y(1)], fill=(110, 140, 165))  # flood water
+        dr.polygon([(X(xx), Y(yy + .26)), (X(xx + .15), Y(yy)), (X(xx + .30), Y(yy + .26))], fill=(208, 216, 220))
+        dr.polygon([(X(xx + .15), Y(yy)), (X(xx + .30), Y(yy + .26)), (X(xx + .15), Y(yy + .26))], fill=(172, 185, 194))
+        dr.polygon([(X(xx + .135), Y(yy + .26)), (X(xx + .15), Y(yy + .075)), (X(xx + .165), Y(yy + .26))],
+                   fill=(64, 78, 90))  # dark door slit
+    # sandbag row along the waterline, muted grey-tan
+    for i in range(7):
+        sx = .04 + i * .115
+        dr.ellipse([X(sx), Y(.755), X(sx + .10), Y(.815)], fill=(152, 150, 140), outline=(122, 120, 110))
+    dr.rectangle([X(0), Y(.80), X(1), Y(1)], fill=(94, 122, 146))  # flood water
     for i in range(3):
-        dr.arc([X(.08 + i * .3), Y(.84), X(.30 + i * .3), Y(.94)], 0, 180, fill=(210, 228, 238), width=2)
-    dr.rectangle([X(.80), Y(.30), X(.95), Y(.44)], fill=(250, 248, 244))  # aid box
+        dr.arc([X(.08 + i * .3), Y(.84), X(.30 + i * .3), Y(.94)], 0, 180, fill=(196, 212, 222), width=2)
+    for sx in (.14, .44, .72, .88):  # rain splash rings on the water
+        dr.ellipse([X(sx - .025), Y(.845), X(sx + .025), Y(.875)], outline=(215, 228, 236), width=1)
+    dr.rectangle([X(.80), Y(.30), X(.95), Y(.44)], fill=(244, 246, 246))  # aid box
     dr.rectangle([X(.855), Y(.335), X(.895), Y(.405)], fill=RED)
     dr.rectangle([X(.838), Y(.352), X(.912), Y(.388)], fill=RED)
 
 def sc_btc(x, y, w, h):
+    """Bitcoin — DENSIFIED v1.6: candlesticks + volume bars behind the
+    falling line, $50,855 price tag (deck's own verified figure), coin
+    glow and shadow. Same story, same box."""
     X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(24, 30, 54))
-    for i in range(1, 4):  # grid
+    # subtle vertical shading: six bands, darker toward the bottom
+    for i in range(6):
+        shade = 34 - i * 2
+        dr.rectangle([x, y + i * h / 6, x + w, y + (i + 1) * h / 6],
+                     fill=(24 + i, shade, 54 - i * 2))
+    for i in range(1, 4):  # horizontal gridlines
         dr.line([X(.08), Y(i * .22), X(.92), Y(i * .22)], fill=(52, 62, 96), width=1)
+    for j in range(3):  # faint vertical gridlines
+        dr.line([X(.28 + j * .22), Y(.06), X(.28 + j * .22), Y(.80)], fill=(44, 54, 88), width=1)
+    # candlesticks behind the price line (muted red/green, wicks included)
+    candles = [(.11, .20, .34, (96, 150, 110)), (.235, .24, .40, (96, 150, 110)),
+               (.36, .26, .44, (200, 96, 88)), (.485, .34, .52, (200, 96, 88)),
+               (.61, .44, .62, (200, 96, 88)), (.735, .56, .74, (200, 96, 88))]
+    for cx0, top, bot, col in candles:
+        dr.line([X(cx0 + .035), Y(top - .05), X(cx0 + .035), Y(bot + .05)], fill=col, width=1)
+        dr.rectangle([X(cx0), Y(top), X(cx0 + .07), Y(bot)], fill=col)
+    # volume bars along the bottom
+    for i, vh in enumerate((.05, .08, .06, .10, .07, .12, .09, .14)):
+        vx = .10 + i * .105
+        dr.rectangle([X(vx), Y(.94 - vh), X(vx + .07), Y(.94)],
+                     fill=(70, 84, 120) if i % 2 else (90, 104, 140))
     pts = [(X(.10), Y(.22)), (X(.26), Y(.30)), (X(.40), Y(.28)),
            (X(.54), Y(.48)), (X(.68), Y(.62)), (X(.84), Y(.78))]
     dr.line(pts, fill=(232, 80, 70), width=3)  # falling price line
     dr.polygon([(X(.84), Y(.78)), (X(.76), Y(.76)), (X(.83), Y(.86))], fill=(232, 80, 70))
-    dr.ellipse([X(.70), Y(.06), X(.92), Y(.32)], fill=(240, 190, 70), outline=(190, 140, 40), width=2)
+    # price tag at the line's start (deck's verified touch price),
+    # tucked right of the number badge so neither covers the other
+    f_tag = F(F_SANS_B, max(7, int(h * .11)))
+    tag = "$50,855"
+    dr.rectangle([X(.125), Y(.055), X(.125) + tw(tag, f_tag) + 14, Y(.055) + 13], fill=(16, 20, 38), outline=(232, 80, 70))
+    dr.polygon([(X(.15), Y(.075)), (X(.15), Y(.095)), (X(.13), Y(.085))], fill=(232, 80, 70))
+    dr.text((X(.125) + 11, Y(.055) + 2.5), tag, font=f_tag, fill=(255, 255, 255))
+    # coin, lowered so the ribbon never covers the "B": shadow offset,
+    # glow ring, then the coin itself (v1.5 geometry, shifted down)
+    dr.ellipse([X(.715), Y(.155), X(.935), Y(.415)], fill=(120, 84, 20))
+    dr.ellipse([X(.685), Y(.115), X(.945), Y(.425)], outline=(240, 200, 90), width=1)
+    dr.ellipse([X(.70), Y(.14), X(.92), Y(.40)], fill=(240, 190, 70), outline=(190, 140, 40), width=2)
     f = F(F_SANS_B, max(8, int(h * .18)))
-    dr.text((X(.81), Y(.19)), "B", font=f, fill=(120, 84, 20), anchor="mm")
+    dr.text((X(.81), Y(.27)), "B", font=f, fill=(120, 84, 20), anchor="mm")
 
 def sc_train(x, y, w, h):
+    """Kim's train — v1.7 density: chimney smoke trail rising to the
+    clouds, window mullions, platform band + station sign."""
     X, Y = _box(x, y, w, h)
     dr.rectangle([x, y, x + w, y + h], fill=(206, 220, 232))
     dr.polygon([(X(0), Y(.78)), (X(.3), Y(.52)), (X(.55), Y(.78))], fill=(150, 168, 150))
     dr.polygon([(X(.45), Y(.78)), (X(.75), Y(.50)), (X(1), Y(.78))], fill=(128, 150, 128))
     dr.rectangle([X(.06), Y(.52), X(.94), Y(.76)], fill=(46, 92, 60))  # train body
     dr.rectangle([X(.06), Y(.52), X(.94), Y(.60)], fill=(178, 40, 44))
+    dr.rectangle([X(.175), Y(.455), X(.215), Y(.52)], fill=(38, 44, 40))  # chimney
     for i in range(6):
         dr.rectangle([X(.12 + i * .13), Y(.63), X(.21 + i * .13), Y(.71)], fill=(235, 240, 245))
+        dr.line([X(.165 + i * .13), Y(.63), X(.165 + i * .13), Y(.71)], fill=(170, 185, 195), width=1)
     for xx in (.18, .42, .66, .86):
         dr.ellipse([X(xx - .045), Y(.74), X(xx + .045), Y(.86)], fill=INK)
     dr.line([X(.02), Y(.90), X(.98), Y(.90)], fill=INK2, width=3)
     for i in range(7):
         dr.line([X(.06 + i * .14), Y(.86), X(.06 + i * .14), Y(.94)], fill=INK2, width=2)
+    dr.rectangle([X(0), Y(.945), X(1), Y(1)], fill=(158, 156, 148))  # platform
+    dr.line([X(.90), Y(.66), X(.90), Y(.90)], fill=INK2, width=2)  # station sign
+    dr.rectangle([X(.845), Y(.565), X(.955), Y(.66)], fill=(250, 248, 242), outline=INK2)
+    # smoke trail: puffs climbing from the chimney to the cloud bank
+    for ex, ey, r in ((.20, .42, .030), (.225, .365, .038), (.255, .305, .046), (.295, .25, .054)):
+        dr.ellipse([X(ex - r), Y(ey - r * .8), X(ex + r), Y(ey + r * .8)], fill=(226, 230, 233))
     for ex, ey in ((.16, .30), (.26, .22), (.38, .16)):
         dr.ellipse([X(ex - .06), Y(ey - .05), X(ex + .06), Y(ey + .05)], fill=(240, 242, 244))
 
 def sc_clipper(x, y, w, h):
-    """Europa Clipper — composed on its own layer and pasted into the box,
-    so nothing can spill past the card: navy space panel, stars, one
-    complete Earth disc, the probe, and a dashed flyby arc that starts
-    and ends inside the panel. (v1.5 fix: the old Earth-limb pieslices
-    were drawn on an oversized off-box ellipse and swept out of the card.)"""
-    import math, random
-    lw, lh = int(round(w)), int(round(h))
-    layer = Image.new("RGB", (lw, lh), (10, 14, 34))
-    ld = ImageDraw.Draw(layer)
-    X, Y = _box(0, 0, lw, lh)
+    X, Y = _box(x, y, w, h)
+    dr.rectangle([x, y, x + w, y + h], fill=(10, 14, 34))
+    import random
     rng = random.Random(7)
     for _ in range(26):
-        sx, sy = rng.uniform(.02, .98), rng.uniform(.02, .78)
-        ld.ellipse([X(sx), Y(sy), X(sx) + 2, Y(sy) + 2], fill=(230, 234, 245))
-    # dashed flyby arc: ellipse centred (.50, .66), radii (.40, .44),
-    # drawn only across the top — endpoints land at (.11, .55) / (.86, .47)
-    for i in range(14):
-        a0 = math.radians(195 + i * 10)
-        a1 = math.radians(195 + i * 10 + 6)
-        pts = [(X(.50 + .40 * math.cos(a0 + (a1 - a0) * k / 4)),
-                Y(.66 + .44 * math.sin(a0 + (a1 - a0) * k / 4))) for k in range(5)]
-        ld.line(pts, fill=(150, 190, 240), width=2)
-    # Earth: one complete disc, fully inside the panel
-    ld.ellipse([X(.36), Y(.52), X(.64), Y(.94)], fill=(64, 110, 180))
-    ld.pieslice([X(.36), Y(.52), X(.64), Y(.94)], 205, 325, fill=(88, 138, 200))
-    ld.ellipse([X(.43), Y(.60), X(.52), Y(.66)], fill=(215, 232, 244))  # cloud
-    ld.ellipse([X(.50), Y(.75), X(.59), Y(.80)], fill=(215, 232, 244))  # cloud
-    ld.ellipse([X(.36), Y(.52), X(.64), Y(.94)], outline=(120, 170, 225), width=2)
-    # the probe: two solar wings, bus, dish
-    ld.rectangle([X(.12), Y(.30), X(.42), Y(.44)], fill=(28, 52, 110))  # solar wing L
-    ld.rectangle([X(.58), Y(.30), X(.88), Y(.44)], fill=(28, 52, 110))  # solar wing R
+        sx, sy = rng.uniform(0, 1), rng.uniform(0, .8)
+        dr.ellipse([X(sx), Y(sy), X(sx) + 2, Y(sy) + 2], fill=(230, 234, 245))
+    dr.pieslice([X(-.3), Y(.62), X(1.3), Y(1.7)], 180, 360, fill=(64, 110, 180))  # Earth limb
+    dr.pieslice([X(-.3), Y(.585), X(1.3), Y(1.665)], 180, 360, fill=(120, 170, 225))
+    dr.rectangle([X(.10), Y(.30), X(.42), Y(.46)], fill=(28, 52, 110))  # solar wing L
+    dr.rectangle([X(.58), Y(.30), X(.90), Y(.46)], fill=(28, 52, 110))  # solar wing R
     for i in range(4):
-        ld.line([X(.12 + i * .075), Y(.30), X(.12 + i * .075), Y(.44)], fill=(90, 130, 200), width=1)
-        ld.line([X(.58 + i * .075), Y(.30), X(.58 + i * .075), Y(.44)], fill=(90, 130, 200), width=1)
-    ld.rectangle([X(.44), Y(.27), X(.56), Y(.49)], fill=(205, 208, 214))  # bus
-    ld.ellipse([X(.455), Y(.10), X(.545), Y(.25)], outline=(205, 208, 214), width=2)  # dish
-    ld.line([X(.50), Y(.25), X(.50), Y(.27)], fill=(205, 208, 214), width=2)
-    img.paste(layer, (int(round(x)), int(round(y))))
+        dr.line([X(.10 + i * .08), Y(.30), X(.10 + i * .08), Y(.46)], fill=(90, 130, 200), width=1)
+        dr.line([X(.58 + i * .08), Y(.30), X(.58 + i * .08), Y(.46)], fill=(90, 130, 200), width=1)
+    dr.rectangle([X(.44), Y(.28), X(.56), Y(.50)], fill=(205, 208, 214))  # bus
+    dr.ellipse([X(.455), Y(.12), X(.545), Y(.26)], outline=(205, 208, 214), width=2)  # dish
+    dr.line([X(.50), Y(.26), X(.50), Y(.30)], fill=(205, 208, 214), width=2)
 
 SCENES = {"mall": sc_mall, "climate": sc_climate, "parliament": sc_parliament,
           "jobless": sc_jobless, "visas": sc_visas, "btc": sc_btc,
           "gaza": sc_gaza, "nepal": sc_nepal, "train": sc_train,
           "congo": sc_congo, "brazil": sc_brazil, "quake": sc_quake,
           "clipper": sc_clipper}
+
+def draw_scene(fn, x, y, w, h):
+    """Draw a scene on its own layer and paste it clipped to its box,
+    so no element can paint outside the card (the v1.5 containment
+    fix, applied structurally to every scene in v1.7)."""
+    global dr
+    x, y, w, h = int(x), int(y), int(w), int(h)
+    layer = Image.new("RGB", (w, h), PAPER)
+    saved = dr
+    dr = ImageDraw.Draw(layer)
+    fn(0, 0, w, h)
+    dr = saved
+    img.paste(layer, (x, y))
 
 # ---------------------------------------------------------------- world map
 # Filled continent silhouettes. No Natural Earth dataset ships with the
@@ -645,7 +744,7 @@ def map_pin(box, num, lon, lat, star=False):
     return px, py
 
 # ---------------------------------------------------------------- layout
-# v1.5 FRONT PAGE. Same system as v1.4 (navy masthead with the date as
+# v1.7 FRONT PAGE. Same system as v1.4/v1.5 (navy masthead with the date as
 # the giant serif title, numbers strip with superscript story refs,
 # three lead cards, 5x2 grid, pin map + ALSO bottom zone, trust strip,
 # footer) minus the ticker band: its ~39 px and a redistribution go to
@@ -724,7 +823,7 @@ for li in range(3):
     num = st["n"]
     w = LEAD_W[li]
     dr.rectangle([lx, y, lx + w, y + LEAD_H], fill=(252, 249, 242), outline=RULE)
-    SCENES[st["scene"]](lx + 1, y + 1, w - 2, LEAD_SCENE)
+    draw_scene(SCENES[st["scene"]], lx + 1, y + 1, w - 2, LEAD_SCENE)
     dr.rectangle([lx, y, lx + w, y + LEAD_SCENE + 1], outline=RULE)
     badge(lx + 15, y + 15, num, 11)
     ribbon(lx + w - 1, y + 1, st["ribbon"])
@@ -760,7 +859,7 @@ for gi in range(10):
     gx = MX + (gi % 5) * (GRID_W + 8)
     gy = y + (gi // 5) * (GRID_H + 8)
     dr.rectangle([gx, gy, gx + GRID_W, gy + GRID_H], fill=(252, 249, 242), outline=RULE)
-    SCENES[st["scene"]](gx + 1, gy + 1, GRID_W - 2, GRID_SCENE)
+    draw_scene(SCENES[st["scene"]], gx + 1, gy + 1, GRID_W - 2, GRID_SCENE)
     dr.rectangle([gx, gy, gx + GRID_W, gy + GRID_SCENE + 1], outline=RULE)
     badge(gx + 12, gy + 12, num, 9)
     ribbon(gx + GRID_W - 1, gy + 1, st["ribbon"])
@@ -803,8 +902,10 @@ for bi, (cat, txt, src) in enumerate(BRIEFS):
     row = bi % 8
     bx = AX + col * (BCOL_W + 14)
     by = brow_y + row * 16.2
-    tracked(bx, by + 1, cat, f_bcat, RED, .7)
-    catw = tracked_w(cat, f_bcat, .7) + 7
+    numw = tracked_w(str(bi + 14), f_bcat, .7) + 4
+    tracked(bx, by + 1, str(bi + 14), f_bcat, RED, .7)
+    tracked(bx + numw, by + 1, cat, f_bcat, RED, .7)
+    catw = numw + tracked_w(cat, f_bcat, .7) + 7
     srcw = tracked_w(src, f_bsrc, .8)
     line = txt
     while tw(line, f_btxt) > BCOL_W - catw - srcw - 8 and len(line) > 10:

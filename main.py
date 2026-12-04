@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""News Image 3 Dec entry program (v1.5 front-page variant, second pass) (Python 3.13, standard library only).
+"""News Image 3 Dec entry program (v1.8 front-page variant, new-#1 brief pass) (Python 3.13, standard library only).
 
 The picture lives beside this file as entry.png; the program copies it to
 the output directory ($MAKEFUN_OUTPUT_DIR, or /output in the grader's
