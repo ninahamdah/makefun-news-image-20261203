@@ -11,8 +11,10 @@ candidate-v1 were not modified (their entry.png hashes still verify as
 
 ## Artifact
 
-- Image: `entry.png` — **1024×1024 px PNG, 213,216 bytes** (gate cap
-  1 MiB), sha256 `0bfea6a5958dc5c799ba386e9f0b6bdb340787c022aad9a2419a141d35e2ecc0`.
+- Image: `entry.png` — **1024×1024 px PNG, 213,223 bytes** (gate cap
+  1 MiB), sha256 `f4f58c5e0aebd54fe681e107e6f5b252816dfd5d2848e359f10561590e299f55`
+  (after the v1.5 spill fix below; pre-fix build was 213,216 bytes,
+  sha256 `0bfea6a5958dc5c799ba386e9f0b6bdb340787c022aad9a2419a141d35e2ecc0`).
 - Program: `main.py` (copied from candidate-v14, docstring relabelled)
   copies `entry.png` to `$MAKEFUN_OUTPUT_DIR`/`/output` and warns if the
   picture is past the gate limits. Generator: `draw.py` (PIL, stdlib
@@ -203,3 +205,46 @@ sit close together, as on #1.
   lists; we printed the wires we verified.
 - Body text remains small (7.8–8.8 px) — the same density class as the
   winner pages, and the same legibility risk at thumbnail size.
+
+## v1.5 fix — scene-border spills (owner-spotted, post-build)
+
+**What was wrong.** Scene 13 (SPACE · NASA, Europa Clipper, bottom-right
+grid cell) drew its "Earth limb" as two pieslices on an ellipse box
+running from −0.3 to 1.3 of the scene width and down to 1.7 of its
+height. Because scenes paint straight onto the page canvas, the pale
+limb swept out of the card: pixel probes found 2,071 px of limb blue in
+the card's text zone below the scene and 631 px in the page margin to
+the card's right — it read as a stray half-disc pasted over the page.
+
+**What changed** (`draw.py` only; no text, numbers, stories, layout or
+other colours touched):
+
+- `sc_clipper` rewritten. The scene is now composed on its own layer
+  and pasted into the scene box, so containment is structural. New
+  composition, all inside the navy panel: stars, a dashed flyby arc
+  (ellipse centred (.50, .66), radii (.40, .44), top sweep only,
+  endpoints inside), one complete Earth disc (full ellipse with a
+  shaded wedge and two cloud streaks) below the probe, and the probe
+  itself (two solar wings, bus, dish) kept from the original.
+- Whole-page spill scan (pixel probes of every moat band around every
+  card, plus both page margins in the card zone) found two more, much
+  smaller overshoots, fixed the same way:
+  - `sc_nepal`: the back range's right snow cap sat on a peak at
+    relative x = 1.0, spilling 33 snow-white px past the card's right
+    border. Peak moved to (.92, .28) with cap size .07 — now fully
+    inside; visually unchanged.
+  - `sc_climate`: the sun's rays overshot the lead card — 8 px above
+    the top border, 6 px past the right border (ray radii .085/.155
+    from a centre at (.93, .115)). Radii shortened to .062/.105; the
+    sun itself is untouched.
+- Everything else scanned clean: all inter-card moats (lead↔lead,
+  lead↔grid, grid rows, grid columns, below-grid band) and both page
+  margins in the card zone probe at 0 non-paper pixels after the fix.
+  (One borderline non-issue left as-is: the climate globe's melt drip
+  ends exactly on the scene box's bottom edge, where the card outline
+  is drawn over it — it does not cross the border.)
+
+**Re-verification.** `draw.py` twice → byte-identical (sha256
+`f4f58c5e…` both runs). `main.py` twice → exit 0, outputs byte-identical
+to `entry.png`, no gate warnings. PNG: 1024×1024, IHDR + 4×IDAT + IEND,
+every CRC valid, `PIL.Image.verify()` passes. New size 213,223 bytes.

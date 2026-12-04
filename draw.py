@@ -297,8 +297,8 @@ def sc_climate(x, y, w, h):
     dr.ellipse([X(.885), Y(.03), X(.975), Y(.20)], fill=(245, 190, 70))
     for i in range(8):
         a = i * math.pi / 4
-        dr.line([X(.93 + .055 * math.cos(a)), Y(.115 + .10 * math.sin(a)),
-                 X(.93 + .085 * math.cos(a)), Y(.115 + .155 * math.sin(a))], fill=(230, 150, 40), width=2)
+        dr.line([X(.93 + .045 * math.cos(a)), Y(.115 + .075 * math.sin(a)),
+                 X(.93 + .062 * math.cos(a)), Y(.115 + .105 * math.sin(a))], fill=(230, 150, 40), width=2)
 
 def sc_parliament(x, y, w, h):
     """India — redrawn: parliament, tricolour, dotted seats arc."""
@@ -379,7 +379,7 @@ def sc_nepal(x, y, w, h):
     dr.rectangle([x, y, x + w, y + h], fill=(206, 224, 236))
     dr.polygon([(X(0), Y(.55)), (X(.22), Y(.18)), (X(.40), Y(.48)), (X(.58), Y(.12)), (X(.78), Y(.44)), (X(1), Y(.28)), (X(1), Y(.62)), (X(0), Y(.62))],
                fill=(168, 182, 198))  # back range
-    for px, py, s in ((.22, .18, .10), (.58, .12, .12), (1.0, .28, .08)):
+    for px, py, s in ((.22, .18, .10), (.58, .12, .12), (.92, .28, .07)):
         dr.polygon([(X(px - s), Y(py + s * 1.1)), (X(px), Y(py)), (X(px + s), Y(py + s * 1.1)),
                     (X(px + s * .35), Y(py + s * .8)), (X(px), Y(py + s * 1.05)), (X(px - s * .35), Y(py + s * .8))],
                    fill=(248, 250, 252))
@@ -507,23 +507,44 @@ def sc_train(x, y, w, h):
         dr.ellipse([X(ex - .06), Y(ey - .05), X(ex + .06), Y(ey + .05)], fill=(240, 242, 244))
 
 def sc_clipper(x, y, w, h):
-    X, Y = _box(x, y, w, h)
-    dr.rectangle([x, y, x + w, y + h], fill=(10, 14, 34))
-    import random
+    """Europa Clipper — composed on its own layer and pasted into the box,
+    so nothing can spill past the card: navy space panel, stars, one
+    complete Earth disc, the probe, and a dashed flyby arc that starts
+    and ends inside the panel. (v1.5 fix: the old Earth-limb pieslices
+    were drawn on an oversized off-box ellipse and swept out of the card.)"""
+    import math, random
+    lw, lh = int(round(w)), int(round(h))
+    layer = Image.new("RGB", (lw, lh), (10, 14, 34))
+    ld = ImageDraw.Draw(layer)
+    X, Y = _box(0, 0, lw, lh)
     rng = random.Random(7)
     for _ in range(26):
-        sx, sy = rng.uniform(0, 1), rng.uniform(0, .8)
-        dr.ellipse([X(sx), Y(sy), X(sx) + 2, Y(sy) + 2], fill=(230, 234, 245))
-    dr.pieslice([X(-.3), Y(.62), X(1.3), Y(1.7)], 180, 360, fill=(64, 110, 180))  # Earth limb
-    dr.pieslice([X(-.3), Y(.585), X(1.3), Y(1.665)], 180, 360, fill=(120, 170, 225))
-    dr.rectangle([X(.10), Y(.30), X(.42), Y(.46)], fill=(28, 52, 110))  # solar wing L
-    dr.rectangle([X(.58), Y(.30), X(.90), Y(.46)], fill=(28, 52, 110))  # solar wing R
+        sx, sy = rng.uniform(.02, .98), rng.uniform(.02, .78)
+        ld.ellipse([X(sx), Y(sy), X(sx) + 2, Y(sy) + 2], fill=(230, 234, 245))
+    # dashed flyby arc: ellipse centred (.50, .66), radii (.40, .44),
+    # drawn only across the top — endpoints land at (.11, .55) / (.86, .47)
+    for i in range(14):
+        a0 = math.radians(195 + i * 10)
+        a1 = math.radians(195 + i * 10 + 6)
+        pts = [(X(.50 + .40 * math.cos(a0 + (a1 - a0) * k / 4)),
+                Y(.66 + .44 * math.sin(a0 + (a1 - a0) * k / 4))) for k in range(5)]
+        ld.line(pts, fill=(150, 190, 240), width=2)
+    # Earth: one complete disc, fully inside the panel
+    ld.ellipse([X(.36), Y(.52), X(.64), Y(.94)], fill=(64, 110, 180))
+    ld.pieslice([X(.36), Y(.52), X(.64), Y(.94)], 205, 325, fill=(88, 138, 200))
+    ld.ellipse([X(.43), Y(.60), X(.52), Y(.66)], fill=(215, 232, 244))  # cloud
+    ld.ellipse([X(.50), Y(.75), X(.59), Y(.80)], fill=(215, 232, 244))  # cloud
+    ld.ellipse([X(.36), Y(.52), X(.64), Y(.94)], outline=(120, 170, 225), width=2)
+    # the probe: two solar wings, bus, dish
+    ld.rectangle([X(.12), Y(.30), X(.42), Y(.44)], fill=(28, 52, 110))  # solar wing L
+    ld.rectangle([X(.58), Y(.30), X(.88), Y(.44)], fill=(28, 52, 110))  # solar wing R
     for i in range(4):
-        dr.line([X(.10 + i * .08), Y(.30), X(.10 + i * .08), Y(.46)], fill=(90, 130, 200), width=1)
-        dr.line([X(.58 + i * .08), Y(.30), X(.58 + i * .08), Y(.46)], fill=(90, 130, 200), width=1)
-    dr.rectangle([X(.44), Y(.28), X(.56), Y(.50)], fill=(205, 208, 214))  # bus
-    dr.ellipse([X(.455), Y(.12), X(.545), Y(.26)], outline=(205, 208, 214), width=2)  # dish
-    dr.line([X(.50), Y(.26), X(.50), Y(.30)], fill=(205, 208, 214), width=2)
+        ld.line([X(.12 + i * .075), Y(.30), X(.12 + i * .075), Y(.44)], fill=(90, 130, 200), width=1)
+        ld.line([X(.58 + i * .075), Y(.30), X(.58 + i * .075), Y(.44)], fill=(90, 130, 200), width=1)
+    ld.rectangle([X(.44), Y(.27), X(.56), Y(.49)], fill=(205, 208, 214))  # bus
+    ld.ellipse([X(.455), Y(.10), X(.545), Y(.25)], outline=(205, 208, 214), width=2)  # dish
+    ld.line([X(.50), Y(.25), X(.50), Y(.27)], fill=(205, 208, 214), width=2)
+    img.paste(layer, (int(round(x)), int(round(y))))
 
 SCENES = {"mall": sc_mall, "climate": sc_climate, "parliament": sc_parliament,
           "jobless": sc_jobless, "visas": sc_visas, "btc": sc_btc,
